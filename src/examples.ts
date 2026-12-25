@@ -26,7 +26,10 @@ export const examples: readonly Example[] = [
   {
     system: "LJ",
     source: "q, (p → q) → r ⇒ r",
-    title: { en: "An implication as an antecedent", ja: "前件が含意の場合" },
+    title: {
+      en: "An implication with an implicational antecedent",
+      ja: "含意を前件に持つ含意",
+    },
   },
   {
     system: "LK",
@@ -37,6 +40,6 @@ export const examples: readonly Example[] = [
     system: "LJ",
     source:
       "(p ∨ q) ∧ (r ∨ s), p ∧ r → a, p ∧ s → b, q ∧ r → c, q ∧ s → d ⇒ (a ∨ b) ∨ (c ∨ d)",
-    title: { en: "Four cases", ja: "四通りのケース分け" },
+    title: { en: "Four cases", ja: "四通りの場合分け" },
   },
 ];

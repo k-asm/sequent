@@ -6,7 +6,7 @@ export const messages = {
   },
   description: {
     en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
-    ja: "ブラウザで古典論理 LK と直観主義論理 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
+    ja: "ブラウザで古典論理の体系 LK と直観主義論理の体系 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
   },
   examples: { en: "Example sequents", ja: "終式の例" },
   license: {
@@ -15,33 +15,40 @@ export const messages = {
   },
   guide: { en: "Inference rules and proof search", ja: "推論規則と証明探索" },
   reading: {
-    en: "Read the tree from top to bottom. Each line separates the premises above from their conclusion below. The label names the rule. L and R refer to the left and right sides of ⇒. Negation ¬A abbreviates A → ⊥.",
+    en: "Read the tree from top to bottom. Each line separates the premises above from their conclusion below. The label names the rule. L and R mark the antecedent (left-hand side) and succedent (right-hand side) of ⇒. Negation ¬A abbreviates A → ⊥.",
     ja: "証明図は上から下へ読みます。推論線の上が前提、下が結論です。線の横に規則名を示し、L と R は ⇒ の左辺と右辺を表します。¬A は A → ⊥ の略記です。",
   },
   stages: {
-    en: "Search and presentation use different calculi. First we find a derivation in G3cp (classical) or G4ip (intuitionistic). Then we translate it into an LK or LJ proof of the same end sequent. The checker verifies every step against the output calculus before the proof is displayed or saved.",
-    ja: "探索と表示には異なる体系を使います。まず古典論理では G3cp、直観主義論理では G4ip で導出を求めます。次に、同じ終式を証明する LK または LJ の導出に変換します。表示・保存の前に、変換先の体系の規則に照らして各推論を検査します。",
+    en: "Applying contraction backwards in LK or LJ can duplicate a formula indefinitely. We use G3cp and G4ip for proof search. Once we find a derivation, we translate it into a proof of the same end sequent and check each step before displaying or saving it.",
+    ja: "LK や LJ の縮約規則を逆向きに繰り返し適用すると、同じ論理式を際限なく増やせます。そこで、証明探索には G3cp と G4ip を使います。導出が見つかると、同じ終式を持つ LK または LJ の証明に変換し、各推論を検査してから表示・保存します。",
   },
+  logic: { en: "Logic", ja: "論理" },
+  search: { en: "Proof search", ja: "証明探索" },
+  output: { en: "Proof tree", ja: "証明図" },
   searchLK: {
-    en: "G3cp is a sequent calculus for classical propositional logic. Read its rules backwards to break a compound formula into simpler ones. For example, to prove Γ ⇒ A ∧ B, search for both Γ ⇒ A and Γ ⇒ B. The same context appears in both branches. A branch closes when an atom occurs on both sides or ⊥ occurs on the left.",
-    ja: "G3cp は古典命題論理のシークエント計算です。終式から規則を逆にたどり、複合式をより単純な式に分解します。例えば Γ ⇒ A ∧ B なら、同じ仮定 Γ のもとで Γ ⇒ A と Γ ⇒ B の両方を探索します。左右に同じ命題変数があるか、左辺に ⊥ があれば枝を閉じます。",
+    en: "In G3cp, we apply the rules backwards to break formulas into simpler ones. For Γ ⇒ A ∧ B, we search for both Γ ⇒ A and Γ ⇒ B. A branch closes if an atom occurs on both sides or ⊥ occurs on the left. LK allows any number of formulas on either side, including none.",
+    ja: "G3cp では、終式から規則を逆にたどって複合式を分解します。例えば Γ ⇒ A ∧ B なら、同じ仮定 Γ のもとで Γ ⇒ A と Γ ⇒ B の両方を探索します。左右に同じ命題変数があるか、左辺に ⊥ があれば枝を閉じます。LK では左右どちらも空にしたり、複数の論理式を置いたりできます。",
   },
   searchLJ: {
-    en: "G4ip is a sequent calculus for intuitionistic propositional logic. Here the right side has exactly one formula. To prove A ∨ B, try either disjunct. On the left, G4ip handles an implication according to whether its antecedent is an atom, a conjunction, a disjunction or an implication. For example, it replaces (A ∧ B) → C with A → (B → C). These rules decrease a measure of the sequent, so exhaustive search terminates without a separate contraction rule.",
-    ja: "G4ip は直観主義命題論理のシークエント計算です。ここでは右辺は一式で、A ∨ B を証明するにはどちらか一方の証明を探します。左辺の含意は、前件が命題変数・連言・選言・含意のどれかに応じて分解します。例えば (A ∧ B) → C を A → (B → C) に置き換えます。各規則を逆にたどると終式から各前提へ進むたびに式の重みが減るため、縮約を独立した探索規則として使わずに全探索が停止します。",
+    en: "In this version of LJ, the succedent (right-hand side) contains exactly one formula. The constant ⊥ denotes falsity. In G4ip, each right rule for A ∨ B asks for a proof of one disjunct. Sometimes we first need to split cases on the left. For p ∨ q ⇒ q ∨ p, we use ∨L and choose a different disjunct in each branch.",
+    ja: "このアプリの LJ では、右辺に論理式を一つだけ置き、矛盾を ⊥ で表します。G4ip で選言右規則を使うと、A ∨ B のうち A または B を証明することになります。例えば p ∨ q ⇒ q ∨ p では、まず左辺の選言で場合分けし、枝ごとに異なる選言右規則を使います。",
+  },
+  termination: {
+    en: "G4ip splits the left implication rule according to the form of the antecedent of the implication. For example, it replaces (A ∧ B) → C with A → (B → C). With suitable formula weights, the multiset of weights for each premise is strictly smaller than that for the conclusion. This guarantees termination of exhaustive search.",
+    ja: "G4ip では、左辺の含意を前件の形に応じて分解します。例えば (A ∧ B) → C を A → (B → C) に置き換えます。論理式に適切な重みを定め、その多重集合でシークエントの大小を比べると、各前提は結論より小さくなります。この性質により、証明探索は必ず停止します。",
   },
   conversion: {
     en: "G3cp → LK. In G3cp, both premises of the left implication rule share the surrounding context. The LK rule used here combines the two contexts. The translation uses exchange and contraction to bring duplicate formulas together and merge them.",
     ja: "G3cp → LK。G3cp の含意左規則では、二つの前提が同じ文脈を共有します。ここで採用する LK の規則では両方の文脈を合わせるため、変換時に交換で重複する式を隣り合わせ、縮約で一つにまとめます。",
   },
   conversionLJ: {
-    en: "G4ip → LJ. G4ip uses specialized left implication rules. For example, it can reduce p, p → q ⇒ q to p, q ⇒ q. In LJ the translation uses the ordinary →L rule with p ⇒ p and q ⇒ q as its two premises. A single search step can expand into several inferences.",
-    ja: "G4ip → LJ。G4ip は前件の形に応じた含意左規則を使います。例えば p, p → q ⇒ q の探索は p, q ⇒ q に帰着します。LJ への変換では、p ⇒ p と q ⇒ q を二つの前提とし、通常の →L を適用します。探索の一段が複数の推論に展開されることもあります。",
+    en: "G4ip → LJ. G4ip uses specialized left implication rules. For example, it can reduce p, p → q ⇒ q to p, q ⇒ q. In LJ, identity and →L suffice for a short proof. The app also uses weakening, exchange and contraction to adjust the contexts.",
+    ja: "G4ip → LJ。G4ip は前件の形に応じた含意左規則を使います。例えば p, p → q ⇒ q の探索は p, q ⇒ q に帰着します。LJ では恒等公理と →L だけで短い証明を作れます。実際の変換では、文脈を整えるために弱化・交換・縮約も使います。",
   },
   cut: { en: "Cut and cut-free proofs", ja: "カットとカットなしの証明" },
   cutExplanation: {
-    en: "Cut joins two derivations through an intermediate formula. For example, from Γ ⇒ A and A, Δ ⇒ B it yields Γ, Δ ⇒ B, removing the cut formula A. This app searches without cut and constructs a cut-free LK or LJ proof directly. It does not first build a proof containing cuts and then eliminate them. The checker also rejects cut steps in imported records.",
-    ja: "カットは、中間の式を介して二つの導出をつなぐ規則です。例えば Γ ⇒ A と A, Δ ⇒ B から、カット式 A を消して Γ, Δ ⇒ B を導きます。このアプリはカットを使わずに探索し、カットなしの LK・LJ 証明を直接構成します。カットを含む証明を作ってから除去する手順はありません。読み込んだ記録にカットがあれば検査で拒否します。",
+    en: "Cut joins two derivations through an intermediate formula. For example, from Γ ⇒ A and A, Δ ⇒ B it yields Γ, Δ ⇒ B, removing the cut formula A. The cut elimination theorem guarantees a cut-free proof for every sequent provable in LK or LJ. The app searches without cut and constructs such a proof directly. The checker also rejects cut steps in imported records.",
+    ja: "カットは、中間の式を介して二つの導出をつなぐ規則です。例えば Γ ⇒ A と A, Δ ⇒ B から、カット式 A を消して Γ, Δ ⇒ B を導きます。カット除去定理により、LK または LJ で証明できるシークエントには、カットを使わない証明も存在します。このアプリではカットを使わずに探索し、そのような証明を直接構成します。読み込んだ記録にカットがあれば検査で拒否します。",
   },
   common: { en: "Shared rules", ja: "共通の規則" },
   open: {
@@ -70,7 +77,7 @@ export const messages = {
   },
   start: {
     ja: "証明を探索",
-    en: "Find proof",
+    en: "Find a proof",
   },
   stop: {
     ja: "中断",
@@ -125,7 +132,7 @@ export const messages = {
     en: "Unable to generate a proof.",
   },
   renderLimit: {
-    ja: "図の展開上限に達しました。JSON は保存できます",
+    ja: "証明図が表示可能な大きさを超えました。JSON は保存できます",
     en: "The proof tree exceeds the display limit. You can still save JSON.",
   },
   loadError: {
@@ -149,7 +156,7 @@ export const messages = {
     en: "Expected ⇒.",
   },
   singleConclusion: {
-    ja: "LJ の右辺には一式だけ指定してください",
+    ja: "LJ の右辺には論理式を一つだけ入力してください",
     en: "LJ requires exactly one formula on the right.",
   },
   trailing: {

@@ -74,12 +74,38 @@
         <summary data-message="guide">{{guide}}</summary>
         <p data-message="reading">{{reading}}</p>
         <p data-message="stages">{{stages}}</p>
+        <table>
+          <thead>
+            <tr>
+              <th data-message="logic">{{logic}}</th>
+              <th data-message="search">{{search}}</th>
+              <th data-message="output">{{output}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-message="classical">{{classical}}</td>
+              <td>G3cp</td>
+              <td>LK</td>
+            </tr>
+            <tr>
+              <td data-message="intuitionistic">{{intuitionistic}}</td>
+              <td>G4ip</td>
+              <td>LJ</td>
+            </tr>
+          </tbody>
+        </table>
         <p data-message="searchLK">{{searchLK}}</p>
         <p data-message="searchLJ">{{searchLJ}}</p>
+        <p data-message="termination">{{termination}}</p>
         <p data-message="conversion">{{conversion}}</p>
         <p data-message="conversionLJ">{{conversionLJ}}</p>
         <h2 data-message="cut">{{cut}}</h2>
         <p data-message="cutExplanation">{{cutExplanation}}</p>
+        <pre>
+Γ ⇒ A      A, Δ ⇒ B
+─────────────────── Cut
+     Γ, Δ ⇒ B</pre>
         <h2 data-message="common">{{common}}</h2>
         <dl>{{commonRules}}</dl>
         <h2>LK</h2>
