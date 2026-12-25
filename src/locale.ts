@@ -8,6 +8,11 @@ export const messages = {
     en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
     ja: "ブラウザで古典論理 LK と直観主義論理 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
   },
+  examples: { en: "Example sequents", ja: "終式の例" },
+  license: {
+    en: "Generated proofs are available under CC0 1.0 to the extent of the site operator’s rights. User input and third-party rights are excluded.",
+    ja: "生成された証明のうち、運営者が権利を持つ部分には CC0 1.0 を適用します。利用者の入力と第三者の権利は対象外です。",
+  },
   guide: { en: "Inference rules and proof search", ja: "推論規則と証明探索" },
   reading: {
     en: "Read the tree from top to bottom. Each line separates the premises above from their conclusion below. The label names the rule. L and R refer to the left and right sides of ⇒. Negation ¬A abbreviates A → ⊥.",

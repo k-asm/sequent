@@ -194,3 +194,55 @@ kbd {
   max-width: 100%;
   height: auto;
 }
+.input-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  position: relative;
+}
+#examples summary {
+  cursor: pointer;
+  color: #08665c;
+  font-weight: 600;
+}
+#example-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  width: min(100%, 40rem);
+  max-height: 55vh;
+  overflow: auto;
+  background: white;
+  border: 1px solid #b4c2be;
+  border-radius: 6px;
+  box-shadow: 0 6px 22px #192c321a;
+}
+#example-list button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #dce4e1;
+}
+#example-list button:hover,
+#example-list button:focus-visible {
+  background: #eef6f3;
+}
+#example-list button span:last-child {
+  display: block;
+  font:
+    1.1rem/1.5 Georgia,
+    serif;
+  color: #192c32;
+  overflow-wrap: anywhere;
+}
+footer {
+  color: #516264;
+  font-size: 0.85rem;
+  margin-top: 1.5rem;
+}
+footer a {
+  color: #08665c;
+}

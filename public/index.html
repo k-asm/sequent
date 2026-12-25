@@ -34,7 +34,13 @@
             <span data-message="intuitionistic">{{intuitionistic}}</span></label
           >
         </fieldset>
-        <label for="source" data-message="goal">{{goal}}</label>
+        <div class="input-heading">
+          <label for="source" data-message="goal">{{goal}}</label>
+          <details id="examples">
+            <summary data-message="examples">{{examples}}</summary>
+            <div id="example-list"></div>
+          </details>
+        </div>
         <textarea
           id="source"
           rows="2"
@@ -77,6 +83,10 @@
         <h2>LJ</h2>
         <dl>{{LJRules}}</dl>
       </details>
+      <footer>
+        <span data-message="license">{{license}}</span>
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+      </footer>
     </main>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { examples } from "./examples.ts";
 import { rules } from "./rules.ts";
 import { messages, type Locale, type Message } from "./locale.ts";
 import type { Job, Response } from "./worker.ts";
@@ -23,9 +24,36 @@ function show(message: Message) {
   status.value = messages[message][locale];
 }
 
+const examplePanel = document.querySelector<HTMLDetailsElement>("#examples")!;
+const exampleList = document.querySelector("#example-list")!;
+const exampleTitles = examples.map((example) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  const title = document.createElement("span");
+  title.textContent = example.title[locale];
+  const formula = document.createElement("span");
+  formula.textContent = example.source;
+  button.append(example.system + " ", title, formula);
+  button.onclick = () => {
+    reset();
+    form.querySelector<HTMLInputElement>(
+      'input[value="' + example.system + '"]',
+    )!.checked = true;
+    source.value = example.source;
+    examplePanel.open = false;
+    source.focus();
+    source.setSelectionRange(source.value.length, source.value.length);
+  };
+  exampleList.append(button);
+  return title;
+});
+
 function updateLocale() {
   locale = location.pathname.startsWith("/ja/") ? "ja" : "en";
   document.documentElement.lang = locale;
+  examples.forEach((example, index) => {
+    exampleTitles[index]!.textContent = example.title[locale];
+  });
   document.title = messages.title[locale];
   const canonical = document.querySelector<HTMLLinkElement>(
     'link[rel="canonical"]',
