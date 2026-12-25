@@ -58,3 +58,20 @@ test("import rejects altered metadata, formulae, inference rules and references"
   data.steps[1].premises = [1];
   assert.throws(() => loadProof(JSON.stringify(data), 1000));
 });
+
+test("the cut-free record format rejects cut even with valid premises", () => {
+  const goal = parseGoal("p ⇒ p", "LK").sequent;
+  const record = {
+    format: 1,
+    rules: 1,
+    system: "LK",
+    source: "p ⇒ p",
+    goal,
+    root: 1,
+    steps: [
+      { rule: "id", conclusion: goal, premises: [], principal: null },
+      { rule: "cut", conclusion: goal, premises: [0, 0], principal: null },
+    ],
+  };
+  assert.throws(() => loadProof(JSON.stringify(record), 10), /証明の検査/);
+});
