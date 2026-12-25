@@ -83,9 +83,13 @@ export function proveClassical(goal: Judgment, budget: Budget): EngineResult {
     }
     for (const side of ["left", "right"] as const) {
       const context = current[side].slice();
-      const index = context.findIndex(
-        (f) => f.kind !== "atom" && f.kind !== "bottom",
-      );
+      // Move the nearest compound formula towards the active edge.
+      const compound = (f: (typeof context)[number]) =>
+        f.kind !== "atom" && f.kind !== "bottom";
+      const index =
+        side === "left"
+          ? context.findLastIndex(compound)
+          : context.findIndex(compound);
       if (index < 0) continue;
       const at = side === "left" ? index : index - 1;
       [context[at], context[at + 1]] = [context[at + 1]!, context[at]!];
