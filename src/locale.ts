@@ -8,6 +8,24 @@ export const messages = {
     en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
     ja: "ブラウザで古典論理 LK と直観主義論理 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
   },
+  guide: { en: "Inference rules and proof search", ja: "推論規則と証明探索" },
+  reading: {
+    en: "Read the tree from top to bottom. Each line separates the premises above from their conclusion below. The label names the rule. L and R refer to the left and right sides of ⇒. Negation ¬A abbreviates A → ⊥.",
+    ja: "証明図は上から下へ読みます。推論線の上が前提、下が結論です。線の横に規則名を示し、L と R は ⇒ の左辺と右辺を表します。¬A は A → ⊥ の略記です。",
+  },
+  searchLK: {
+    en: "For classical logic, G3cp searches backwards from the end sequent. LK allows multiple formulas on the right.",
+    ja: "古典論理では G3cp で終式から逆向きに探索します。LK の右辺には複数の式を置けます。",
+  },
+  searchLJ: {
+    en: "For intuitionistic logic, G4ip searches backwards and chooses a left implication rule according to the form of its antecedent. LJ has exactly one formula on the right here.",
+    ja: "直観主義論理では G4ip で逆向きに探索し、含意の前件の形に応じて左規則を選びます。ここでは LJ の右辺は一式です。",
+  },
+  conversion: {
+    en: "The app converts the search result to LK or LJ, showing exchange, weakening and contraction explicitly. For example, p, p → q ⇒ q follows by →L from p ⇒ p and q ⇒ q.",
+    ja: "探索結果を LK または LJ に変換し、交換・弱化・縮約を明示します。例えば p, p → q ⇒ q は、p ⇒ p と q ⇒ q から →L で導けます。",
+  },
+  common: { en: "Shared rules", ja: "共通の規則" },
   open: {
     ja: "JSON を開く",
     en: "Open JSON",

@@ -157,3 +157,32 @@ kbd {
     display: none;
   }
 }
+#guide {
+  margin: 1.5rem 0;
+  border-top: 1px solid #c8d2ce;
+  padding-top: 1rem;
+  max-width: 80ch;
+}
+#guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #08665c;
+}
+#guide h2 {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+#guide dl {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.65rem;
+  margin: 0;
+}
+#guide dt {
+  font:
+    1.1rem Georgia,
+    serif;
+}
+#guide dd {
+  margin: 0;
+}

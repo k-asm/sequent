@@ -1,6 +1,8 @@
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 import { minify } from "html-minifier-terser";
+import { ruleGroups, rules } from "../src/rules.ts";
+import { label } from "../src/adapters/render/format.ts";
 import { messages } from "../src/locale.ts";
 
 const paths = { en: "/", ja: "/ja/" };
@@ -22,6 +24,17 @@ const pages = await Promise.all(
           `<link rel="alternate" hreflang="x-default" href="${url("en")}">`,
         ].join("")
       : "";
+    const tables = Object.fromEntries(
+      Object.entries(ruleGroups).map(([group, keys]) => [
+        group + "Rules",
+        keys
+          .map(
+            (key) =>
+              `<dt>${label(key, false)}</dt><dd data-rule="${key}">${rules[key][locale]}</dd>`,
+          )
+          .join(""),
+      ]),
+    );
     const html = template
       .replace('<html lang="en">', `<html lang="${locale}">`)
       .replace(
@@ -29,7 +42,7 @@ const pages = await Promise.all(
         `hreflang="${locale}" aria-current="page"`,
       )
       .replace(/\{\{(\w+)\}\}/g, (_, key) =>
-        key === "seo" ? seo : messages[key][locale],
+        key === "seo" ? seo : (tables[key] ?? messages[key][locale]),
       );
     return {
       path,

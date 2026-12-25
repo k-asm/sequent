@@ -1,3 +1,4 @@
+import { rules } from "./rules.ts";
 import { proofFilename } from "./adapters/filename.ts";
 import { messages, type Locale, type Message } from "./locale.ts";
 import type { Job, Response } from "./worker.ts";
@@ -40,6 +41,10 @@ function updateLocale() {
     "[data-message]",
   )) {
     element.textContent = messages[element.dataset.message as Message][locale];
+  }
+  for (const element of document.querySelectorAll<HTMLElement>("[data-rule]")) {
+    element.textContent =
+      rules[element.dataset.rule as keyof typeof rules][locale];
   }
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     "#locale a",
@@ -168,8 +173,14 @@ function run(job: Job) {
 }
 
 const database = indexedDB.open("sequent", 1);
+let pendingRecord: string | undefined;
 database.onupgradeneeded = () => database.result.createObjectStore("proofs");
 database.onsuccess = () => {
+  if (pendingRecord !== undefined) {
+    remember(pendingRecord);
+    pendingRecord = undefined;
+    return;
+  }
   const request = database.result
     .transaction("proofs")
     .objectStore("proofs")
@@ -180,7 +191,9 @@ database.onsuccess = () => {
   };
 };
 function remember(json: string) {
-  if (database.readyState === "done" && !database.error) {
+  if (database.readyState === "pending") {
+    pendingRecord = json;
+  } else if (!database.error) {
     database.result
       .transaction("proofs", "readwrite")
       .objectStore("proofs")
