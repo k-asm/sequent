@@ -1,2 +1,25 @@
 # sequent
-[設計決定（OKF v0.3）](knowledge/index.md)
+
+命題論理の終式から LK・LJ の証明図を生成する静的 Web アプリです。探索、変換、検査、保存、描画はブラウザ内で行います。
+
+## 開発
+
+Node.js 24 と pnpm 12 を使用します。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
+
+## 入力と保存
+
+- LK では `⇒ p ∨ ¬p`、LJ では `q, (p → q) → r ⇒ r` を試せます。ASCII でも `q, (p -> q) -> r |- r` と入力できます。
+- JSON で証明を保存し、再度開いて検査できます。前回の証明は同じブラウザの IndexedDB から復元します。
+- TeX は bussproofs を使う文書、SVG はプレビューと同じ図です。
+- 現在の上限は探索状態 10,000 件、変換時の証明ノード 10,000 件、描画時の展開ノード 2,000 件です。描画上限を超えても JSON を保存できます。
+
+[設計決定（OKF v0.3）](knowledge/index.md) · [実装設計](docs/implementation.md)

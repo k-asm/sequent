@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sequent — 証明図</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>sequent</h1>
+        <button id="open">JSON を開く</button
+        ><input id="file" type="file" accept=".json" hidden />
+      </header>
+      <form id="form">
+        <fieldset>
+          <legend>体系</legend>
+          <label
+            ><input type="radio" name="system" value="LK" checked /> LK
+            <span>古典論理</span></label
+          >
+          <label
+            ><input type="radio" name="system" value="LJ" /> LJ
+            <span>直観主義論理</span></label
+          >
+        </fieldset>
+        <label for="source">終式</label>
+        <textarea
+          id="source"
+          rows="2"
+          spellcheck="false"
+          required
+          maxlength="4096"
+        >
+⇒ p ∨ ¬p</textarea>
+        <div class="actions">
+          <div id="symbols" aria-label="論理記号"></div>
+          <button id="start" type="submit">証明を探索</button>
+          <button id="stop" type="button" hidden>中断</button>
+        </div>
+      </form>
+      <section aria-label="証明図">
+        <div class="toolbar">
+          <output id="status" role="status"></output>
+          <div class="exports">
+            <button id="json" disabled>JSON</button>
+            <button id="tex" disabled>TeX</button>
+            <button id="svg" disabled>SVG</button>
+          </div>
+        </div>
+        <div id="preview" tabindex="0"></div>
+      </section>
+    </main>
+  </body>
+</html>
