@@ -5,7 +5,7 @@ export type CheckedProof = Proof & { readonly [checked]: true };
 type Context = readonly Formula[];
 type Judgment = Sequent<System>;
 
-function equal(a: Formula, b: Formula): boolean {
+export function equal(a: Formula, b: Formula): boolean {
   if (a.kind === "atom") return b.kind === "atom" && a.name === b.name;
   if (a.kind === "bottom") return b.kind === "bottom";
   return a.kind === b.kind && equal(a.left, b.left) && equal(a.right, b.right);
