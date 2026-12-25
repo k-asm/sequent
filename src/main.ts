@@ -1,5 +1,4 @@
 import { rules } from "./rules.ts";
-import { proofFilename } from "./adapters/filename.ts";
 import { messages, type Locale, type Message } from "./locale.ts";
 import type { Job, Response } from "./worker.ts";
 
@@ -109,14 +108,13 @@ function reset() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   preview.replaceChildren();
   currentMessage = undefined;
-  currentMessage = undefined;
   status.value = "";
 }
 
 function save(format: Format, text: string) {
   if (!record) return;
   downloads.set(format, {
-    name: proofFilename(record.system, record.source, format),
+    name: `${record.stem}.${format}`,
     text,
   });
   document.querySelector<HTMLButtonElement>("#" + format)!.disabled = false;

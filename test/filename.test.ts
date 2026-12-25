@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { proofFilename } from "../src/adapters/filename.ts";
+import { proofStem } from "../src/adapters/filename.ts";
+import { parseGoal } from "../src/adapters/parse.ts";
 
-test("downloads use a common sequent name with the selected system and extension", () => {
-  assert.equal(
-    proofFilename("LJ", "p, p -> q |- q", "json"),
-    "LJ-p,p→q⇒q.json",
-  );
-  assert.equal(proofFilename("LK", "⇒ p ∨ ¬p", "svg"), "LK-⇒p∨¬p.svg");
-  assert.equal(proofFilename("LK", "|- p | !p", "tex"), "LK-⇒p∨¬p.tex");
+test("equivalent spellings of a sequent share a short ASCII download stem", async () => {
+  const stem = await proofStem(parseGoal("⇒ p∨¬p", "LK"));
+  assert.match(stem, /^LK-[0-9a-f]{16}$/);
+  assert.equal(stem, await proofStem(parseGoal("|- (p | (p -> ⊥))", "LK")));
 });
-test("long sequents retain distinct names and exclude path separators", () => {
-  const prefix = "変数".repeat(60);
-  const first = proofFilename("LK", prefix + "⇒p", "svg");
-  assert.notEqual(first, proofFilename("LK", prefix + "⇒q", "svg"));
-  assert.ok(Buffer.byteLength(first) < 255);
-  assert.doesNotMatch(proofFilename("LK", "../a,b\\c⇒p", "tex"), /[\\/]/);
+
+test("the digest includes the calculus, order and multiplicity", async () => {
+  const stems = await Promise.all(
+    [
+      parseGoal("p,q ⇒ p", "LK"),
+      parseGoal("p,q ⇒ p", "LJ"),
+      parseGoal("q,p ⇒ p", "LK"),
+      parseGoal("p,p,q ⇒ p", "LK"),
+    ].map(proofStem),
+  );
+  assert.equal(new Set(stems.map((s) => s.slice(3))).size, 4);
 });

@@ -1,3 +1,4 @@
+import { proofStem } from "./adapters/filename.ts";
 import type { Message } from "./locale.ts";
 import { typescriptEngine } from "./adapters/engine/ts/index.ts";
 import { parseGoal, ParseError } from "./adapters/parse.ts";
@@ -17,6 +18,7 @@ export type Response =
       source: string;
       system: System;
       nodes: number;
+      stem: string;
     }
   | { kind: "rendered"; svg: string; tex: string }
   | { kind: "message"; message: Message; range?: [number, number] };
@@ -60,6 +62,7 @@ export async function runJob(
       source,
       system: proof.system,
       nodes: proof.steps.length,
+      stem: await proofStem(parseGoal(source, proof.system)),
       json: saveProof(source, proof),
     });
     const svg = renderSvg(proof, maxExpandedNodes, measure);
