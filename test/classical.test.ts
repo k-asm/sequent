@@ -1,16 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseGoal } from "../src/adapters/parse.ts";
-import { proveClassical } from "../src/adapters/engine/ts/classical.ts";
+import { typescriptEngine as engine } from "../src/adapters/engine/ts/index.ts";
 import { prove } from "../src/application/prove.ts";
-import type { ProofEngine } from "../src/application/prove.ts";
-
-const engine: ProofEngine = {
-  async prove(goal, budget) {
-    if (goal.system !== "LK") throw new Error("Expected LK");
-    return proveClassical(goal.sequent, budget);
-  },
-};
 const budget = { maxStates: 1000, maxNodes: 1000 };
 test("G3cp produces checked LK proofs with ordered and repeated contexts", async () => {
   for (const source of [

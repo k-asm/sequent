@@ -1,3 +1,5 @@
+import { typescriptEngine } from "../src/adapters/engine/ts/index.ts";
+import { prove } from "../src/application/prove.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoal } from "../src/adapters/parse.ts";
@@ -43,4 +45,32 @@ test("G4ip backtracks over disjunctions and implications", () => {
     assert.equal(search(source), null, source);
   }
   assert.equal(search("⇒ p∨¬p", 1), "limit");
+});
+
+test("G4ip derivations expand into checked cut-free LJ proofs", async () => {
+  for (const source of [
+    "((p∧⊥)→(q∧⊥)),((p∧p)∨(⊥∨p))⇒(p∨⊥)",
+    "p,p→q ⇒ q",
+    "p,q,(p∧q)→r ⇒ r",
+    "q,(p∨q)→r ⇒ r",
+    "q,(p→q)→r ⇒ r",
+    "(p→q)→r,q ⇒ r",
+    "q,⊥→p ⇒ q∨r",
+    "p∨q ⇒ q∨p",
+    "p∧q ⇒ q∧p",
+    "⇒ ¬¬(p∨¬p)",
+    "(p∧q)→r ⇒ p→q→r",
+    "(p∨q)→r ⇒ q→r",
+    "(p→q)→r ⇒ q→r",
+    "⇒ (p→q)→(q→r)→p→r",
+    "p,p→q,p→q ⇒ q∧q",
+    "⊥ ⇒ p",
+    "(p∧q)→r,p ⇒ q→r",
+  ]) {
+    const result = await prove(typescriptEngine, parseGoal(source, "LJ"), {
+      maxStates: 1000,
+      maxNodes: 10000,
+    });
+    assert.equal(result.kind, "proved", source + " " + JSON.stringify(result));
+  }
 });
