@@ -1,3 +1,5 @@
+import { ruleExample } from "../src/rule-examples.ts";
+import { renderSvg } from "../src/adapters/render/svg.ts";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 import { minify } from "html-minifier-terser";
@@ -11,6 +13,17 @@ if (site && (site.protocol !== "https:" || site.href !== site.origin + "/")) {
   throw new Error("SITE_URL must be an HTTPS origin, e.g. https://example.org");
 }
 const template = await readFile("public/index.html", "utf8");
+const diagrams = Object.fromEntries(
+  Object.keys(rules).map((key) => {
+    const output = renderSvg(
+      ruleExample(key),
+      10,
+      (text) => Array.from(text).length * 12,
+    );
+    if (output.kind !== "output") throw new Error("Cannot render " + key);
+    return [key, output.text];
+  }),
+);
 const pages = await Promise.all(
   Object.entries(paths).map(async ([locale, path]) => {
     const url = (key) => new URL(paths[key], site).href;
@@ -30,7 +43,7 @@ const pages = await Promise.all(
         keys
           .map(
             (key) =>
-              `<dt>${label(key, false)}</dt><dd data-rule="${key}">${rules[key][locale]}</dd>`,
+              `<dt>${label(key, false)}</dt><dd><span data-rule="${key}">${rules[key][locale]}</span>${diagrams[key]}</dd>`,
           )
           .join(""),
       ]),

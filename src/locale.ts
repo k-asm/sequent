@@ -14,12 +14,12 @@ export const messages = {
     ja: "証明図は上から下へ読みます。推論線の上が前提、下が結論です。線の横に規則名を示し、L と R は ⇒ の左辺と右辺を表します。¬A は A → ⊥ の略記です。",
   },
   searchLK: {
-    en: "For classical logic, G3cp searches backwards from the end sequent. LK allows multiple formulas on the right.",
-    ja: "古典論理では G3cp で終式から逆向きに探索します。LK の右辺には複数の式を置けます。",
+    en: "G3cp is a sequent calculus for classical propositional logic. Read its rules backwards to break a compound formula into simpler ones. For example, to prove Γ ⇒ A ∧ B, search for both Γ ⇒ A and Γ ⇒ B. The same context appears in both branches. A branch closes when an atom occurs on both sides or ⊥ occurs on the left. LK allows several formulas on the right.",
+    ja: "G3cp は古典命題論理のシーケント計算です。終式から規則を逆にたどり、複合式をより単純な式に分解します。例えば Γ ⇒ A ∧ B なら、同じ仮定 Γ のもとで Γ ⇒ A と Γ ⇒ B の両方を探索します。左右に同じ命題変数があるか、左辺に ⊥ があれば枝を閉じます。LK の右辺には複数の式を置けます。",
   },
   searchLJ: {
-    en: "For intuitionistic logic, G4ip searches backwards and chooses a left implication rule according to the form of its antecedent. LJ has exactly one formula on the right here.",
-    ja: "直観主義論理では G4ip で逆向きに探索し、含意の前件の形に応じて左規則を選びます。ここでは LJ の右辺は一式です。",
+    en: "G4ip is a sequent calculus for intuitionistic propositional logic. Here the right side has exactly one formula. To prove A ∨ B, try either disjunct. On the left, G4ip handles an implication according to whether its antecedent is an atom, a conjunction, a disjunction or an implication. For example, it replaces (A ∧ B) → C with A → (B → C). These rules decrease a measure of the sequent, so exhaustive search terminates without a separate contraction rule.",
+    ja: "G4ip は直観主義命題論理のシーケント計算です。ここでは右辺は一式で、A ∨ B を証明するにはどちらか一方の証明を探します。左辺の含意は、前件が命題変数・連言・選言・含意のどれかに応じて分解します。例えば (A ∧ B) → C を A → (B → C) に置き換えます。各規則を逆にたどると終式から各前提へ進むたびに式の重みが減るため、縮約を独立した探索規則として使わずに全探索が停止します。",
   },
   conversion: {
     en: "The app converts the search result to LK or LJ, showing exchange, weakening and contraction explicitly. For example, p, p → q ⇒ q follows by →L from p ⇒ p and q ⇒ q.",
