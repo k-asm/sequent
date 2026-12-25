@@ -17,7 +17,11 @@ function same(a: Context, b: Context): boolean {
   );
 }
 
-function matches(actual: Judgment, left: Context, right: Context): boolean {
+export function matches(
+  actual: Judgment,
+  left: Context,
+  right: Context,
+): boolean {
   return same(actual.left, left) && same(actual.right, right);
 }
 
@@ -57,23 +61,26 @@ function validStep(
     return false;
 
   if (
-    rule.startsWith("exchange") ||
-    rule.startsWith("weakening") ||
-    rule.startsWith("contraction")
+    rule === "exchangeL" ||
+    rule === "exchangeR" ||
+    rule === "weakeningL" ||
+    rule === "weakeningR" ||
+    rule === "contractionL" ||
+    rule === "contractionR"
   ) {
     if (!isLeft && system === "LJ") return false;
     const before = context.slice(0, index);
     const after = context.slice(index + 1);
     const other = isLeft ? "right" : "left";
     if (!same(first[other], step.conclusion[other])) return false;
-    if (rule.startsWith("exchange")) {
+    if (rule === "exchangeL" || rule === "exchangeR") {
       const next = after[0];
       return (
         !!next &&
         same(first[side], [...before, next, formula, ...after.slice(1)])
       );
     }
-    if (rule.startsWith("weakening"))
+    if (rule === "weakeningL" || rule === "weakeningR")
       return same(first[side], [...before, ...after]);
     return same(first[side], [...before, formula, formula, ...after]);
   }
