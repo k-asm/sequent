@@ -15,6 +15,14 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
 
+## 公開用ビルド
+
+英語版は `/`、日本語版は `/ja/` です。各ページの HTML、CSS、JavaScript は圧縮して `dist/` に出力します。公開ビルドでは実際の HTTPS オリジンを指定してください。英語版を既定とする canonical と相互の hreflang を生成します。
+
+```sh
+SITE_URL=https://example.org pnpm build
+```
+
 ## 入力と保存
 
 - LK では `⇒ p ∨ ¬p`、LJ では `q, (p → q) → r ⇒ r` を試せます。ASCII でも `q, (p -> q) -> r |- r` と入力できます。

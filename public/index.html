@@ -1,37 +1,40 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>sequent — 証明図</title>
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./main.js"></script>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    {{seo}}
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/main.js"></script>
   </head>
   <body>
     <main>
       <header>
         <h1>sequent</h1>
         <div class="settings">
-          <select id="locale" aria-label="Language / 言語">
-            <option value="ja" lang="ja">日本語</option>
-            <option value="en" lang="en">English</option></select
-          ><button id="open" data-message="open">JSON を開く</button
+          <nav id="locale" aria-label="Language / 言語">
+            <a href="/" lang="en" hreflang="en">English</a>
+            <a href="/ja/" lang="ja" hreflang="ja">日本語</a>
+          </nav>
+          <button id="open" data-message="open">{{open}}</button
           ><input id="file" type="file" accept=".json" hidden />
         </div>
       </header>
       <form id="form">
         <fieldset>
-          <legend data-message="system">体系</legend>
+          <legend data-message="system">{{system}}</legend>
           <label
             ><input type="radio" name="system" value="LK" checked /> LK
-            <span data-message="classical">古典論理</span></label
+            <span data-message="classical">{{classical}}</span></label
           >
           <label
             ><input type="radio" name="system" value="LJ" /> LJ
-            <span data-message="intuitionistic">直観主義論理</span></label
+            <span data-message="intuitionistic">{{intuitionistic}}</span></label
           >
         </fieldset>
-        <label for="source" data-message="goal">終式</label>
+        <label for="source" data-message="goal">{{goal}}</label>
         <textarea
           id="source"
           rows="2"
@@ -41,16 +44,16 @@
         >
 ⇒ p ∨ ¬p</textarea>
         <div class="actions">
-          <div id="symbols" aria-label="論理記号"></div>
+          <div id="symbols" aria-label="{{symbols}}"></div>
           <button id="start" type="submit">
-            <span data-message="start">証明を探索</span> <kbd></kbd>
+            <span data-message="start">{{start}}</span> <kbd></kbd>
           </button>
           <button id="stop" type="button" hidden data-message="stop">
-            中断
+            {{stop}}
           </button>
         </div>
       </form>
-      <section aria-label="証明図">
+      <section aria-label="{{diagram}}">
         <div class="toolbar">
           <output id="status" role="status"></output>
           <div class="exports">

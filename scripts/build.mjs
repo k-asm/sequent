@@ -1,0 +1,66 @@
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { build } from "esbuild";
+import { minify } from "html-minifier-terser";
+import { messages } from "../src/locale.ts";
+
+const paths = { en: "/", ja: "/ja/" };
+const site = process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
+if (site && (site.protocol !== "https:" || site.href !== site.origin + "/")) {
+  throw new Error("SITE_URL must be an HTTPS origin, e.g. https://example.org");
+}
+const template = await readFile("public/index.html", "utf8");
+const pages = await Promise.all(
+  Object.entries(paths).map(async ([locale, path]) => {
+    const url = (key) => new URL(paths[key], site).href;
+    const seo = site
+      ? [
+          `<link rel="canonical" href="${url(locale)}">`,
+          ...Object.keys(paths).map(
+            (key) =>
+              `<link rel="alternate" hreflang="${key}" href="${url(key)}">`,
+          ),
+          `<link rel="alternate" hreflang="x-default" href="${url("en")}">`,
+        ].join("")
+      : "";
+    const html = template
+      .replace('<html lang="en">', `<html lang="${locale}">`)
+      .replace(
+        `hreflang="${locale}"`,
+        `hreflang="${locale}" aria-current="page"`,
+      )
+      .replace(/\{\{(\w+)\}\}/g, (_, key) =>
+        key === "seo" ? seo : messages[key][locale],
+      );
+    return {
+      path,
+      html: await minify(html, {
+        collapseWhitespace: true,
+        removeComments: true,
+        removeRedundantAttributes: true,
+        removeAttributeQuotes: true,
+      }),
+    };
+  }),
+);
+if (!site)
+  console.warn(
+    "Set SITE_URL to the public HTTPS origin to generate canonical and hreflang links.",
+  );
+await rm("dist", { recursive: true, force: true });
+await build({
+  entryPoints: {
+    main: "src/main.ts",
+    worker: "src/worker.ts",
+    style: "public/style.css",
+  },
+  outdir: "dist",
+  bundle: true,
+  format: "esm",
+  target: "es2023",
+  minify: true,
+  legalComments: "none",
+});
+for (const { path, html } of pages) {
+  await mkdir("dist" + path, { recursive: true });
+  await writeFile("dist" + path + "index.html", html);
+}

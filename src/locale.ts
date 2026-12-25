@@ -1,8 +1,12 @@
 export type Locale = "ja" | "en";
 export const messages = {
   title: {
-    ja: "sequent — 証明図",
-    en: "sequent — Proof tree",
+    ja: "LK・LJ の証明図を生成 | sequent",
+    en: "LK and LJ Proof Tree Generator | sequent",
+  },
+  description: {
+    en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
+    ja: "ブラウザで古典論理 LK と直観主義論理 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
   },
   open: {
     ja: "JSON を開く",

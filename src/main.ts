@@ -13,46 +13,58 @@ let worker: Worker | undefined;
 let previewUrl: string | undefined;
 let revision = 0;
 
-const selector = document.querySelector<HTMLSelectElement>("#locale")!;
-let locale: Locale = "ja";
+let locale: Locale = document.documentElement.lang === "ja" ? "ja" : "en";
 let currentMessage: Message | undefined;
 function show(message: Message) {
   currentMessage = message;
   status.value = messages[message][locale];
 }
-function changeLocale(value: Locale) {
-  locale = value;
-  selector.value = value;
-  document.documentElement.lang = value;
-  document.title = messages.title[value];
+
+function updateLocale() {
+  locale = location.pathname.startsWith("/ja/") ? "ja" : "en";
+  document.documentElement.lang = locale;
+  document.title = messages.title[locale];
+  const canonical = document.querySelector<HTMLLinkElement>(
+    'link[rel="canonical"]',
+  );
+  const alternative = document.querySelector<HTMLLinkElement>(
+    'link[rel="alternate"][hreflang="' + locale + '"]',
+  );
+  if (canonical && alternative) canonical.href = alternative.href;
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content =
+    messages.description[locale];
   for (const element of document.querySelectorAll<HTMLElement>(
     "[data-message]",
   )) {
-    element.textContent = messages[element.dataset.message as Message][value];
+    element.textContent = messages[element.dataset.message as Message][locale];
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "#locale a",
+  )) {
+    if (link.hreflang === locale) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
   document
     .querySelector("#symbols")!
-    .setAttribute("aria-label", messages.symbols[value]);
+    .setAttribute("aria-label", messages.symbols[locale]);
   document
     .querySelector("section")!
-    .setAttribute("aria-label", messages.diagram[value]);
+    .setAttribute("aria-label", messages.diagram[locale]);
   const image = preview.querySelector("img");
-  if (image) image.alt = messages.diagram[value];
+  if (image) image.alt = messages.diagram[locale];
   if (currentMessage) show(currentMessage);
 }
-try {
-  changeLocale(localStorage.getItem("locale") === "en" ? "en" : "ja");
-} catch {
-  changeLocale("ja");
+window.addEventListener("popstate", updateLocale);
+for (const link of document.querySelectorAll<HTMLAnchorElement>("#locale a")) {
+  link.onclick = (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    if (link.hreflang === locale) return;
+    history.pushState(null, "", link.href);
+    updateLocale();
+  };
 }
-selector.onchange = () => {
-  changeLocale(selector.value === "en" ? "en" : "ja");
-  try {
-    localStorage.setItem("locale", locale);
-  } catch {
-    /* Storage can be blocked. */
-  }
-};
 const apple = /Mac|iPhone|iPad/.test(navigator.platform);
 start.querySelector("kbd")!.textContent = apple ? "⌘ Enter" : "Ctrl + Enter";
 start.setAttribute("aria-keyshortcuts", "Meta+Enter Control+Enter");
@@ -87,6 +99,7 @@ function reset() {
     button.disabled = true;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   preview.replaceChildren();
+  currentMessage = undefined;
   currentMessage = undefined;
   status.value = "";
 }
