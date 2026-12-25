@@ -188,7 +188,7 @@ kbd {
   min-width: 0;
   overflow-x: auto;
 }
-#guide dd svg {
+#guide svg {
   display: block;
   margin: 0.4rem 0 1.3rem;
   max-width: 100%;

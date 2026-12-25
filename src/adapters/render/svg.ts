@@ -26,11 +26,28 @@ export function renderSvg(
   measure: (text: string) => number,
 ): Output {
   if (!fits(proof, maxExpandedNodes)) return { kind: "limit" };
+  const nodes = proof.steps.map((step) => ({
+    text: sequent(step.conclusion, false),
+    rule: step.premises.length ? label(step.rule, false) : "",
+    premises: step.premises,
+  }));
+  return { kind: "output", text: renderDiagram(nodes, measure) };
+}
+
+type DiagramNode = {
+  text: string;
+  rule: string;
+  premises: readonly number[];
+};
+
+// Both proof trees and rule schemata list premises before their conclusion.
+export function renderDiagram(
+  nodes: readonly DiagramNode[],
+  measure: (text: string) => number,
+): string {
   const layouts: Layout[] = [];
-  for (const step of proof.steps) {
-    const children = step.premises.map((id) => layouts[id]!);
-    const text = sequent(step.conclusion, false);
-    const rule = children.length ? label(step.rule, false) : "";
+  for (const { text, rule, premises } of nodes) {
+    const children = premises.map((id) => layouts[id]!);
     const span =
       children.reduce((sum, c) => sum + c.width, 0) +
       gap * Math.max(0, children.length - 1);
@@ -42,7 +59,7 @@ export function renderSvg(
       : 22;
     layouts.push({ width, height, center, line, text, rule, children });
   }
-  const root = layouts[proof.root]!;
+  const root = layouts.at(-1)!;
   const width = Math.ceil(root.width + 2 * margin);
   const height = root.height + 2 * margin;
   const lines = [
@@ -73,5 +90,5 @@ export function renderSvg(
   }
   draw(root, margin, height - margin);
   lines.push("</g>", "</svg>");
-  return { kind: "output", text: lines.join("\n") };
+  return lines.join("\n");
 }
