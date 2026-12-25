@@ -1,3 +1,4 @@
+import { optimizeProof } from "../domain/optimize.ts";
 import { checkProof, type CheckedProof } from "../domain/check.ts";
 import type { Goal, Proof } from "../domain/proof.ts";
 
@@ -27,7 +28,10 @@ export async function prove(
     }
     const proof = checkProof(goal, result.proof);
     if (!proof) return { kind: "error", message: "Invalid proof" };
-    return { kind: "proved", proof };
+    return {
+      kind: "proved",
+      proof: optimizeProof(goal, proof, budget.maxNodes),
+    };
   } catch (error) {
     return {
       kind: "error",

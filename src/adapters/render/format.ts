@@ -1,16 +1,10 @@
+import { expandedSize } from "../../domain/size.ts";
 import type { CheckedProof } from "../../domain/check.ts";
 import type { Formula, Rule, Sequent, System } from "../../domain/proof.ts";
 
 export type Output = { kind: "output"; text: string } | { kind: "limit" };
 export function fits(proof: CheckedProof, maxExpandedNodes: number): boolean {
-  const sizes: number[] = [];
-  for (const step of proof.steps) {
-    let size = 1;
-    for (const id of step.premises) size += sizes[id]!;
-    if (size > maxExpandedNodes) return false;
-    sizes.push(size);
-  }
-  return true;
+  return expandedSize(proof, maxExpandedNodes) <= maxExpandedNodes;
 }
 
 const labels: Record<Rule<System>, string> = {
