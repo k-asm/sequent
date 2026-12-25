@@ -1,3 +1,4 @@
+import { proofFilename } from "./adapters/filename.ts";
 import { messages, type Locale, type Message } from "./locale.ts";
 import type { Job, Response } from "./worker.ts";
 
@@ -8,7 +9,9 @@ const preview = document.querySelector<HTMLElement>("#preview")!;
 const file = document.querySelector<HTMLInputElement>("#file")!;
 const stop = document.querySelector<HTMLButtonElement>("#stop")!;
 const start = document.querySelector<HTMLButtonElement>("#start")!;
-const downloads = new Map<string, string>();
+type Format = "json" | "svg" | "tex";
+const downloads = new Map<string, { name: string; text: string }>();
+let record: Extract<Response, { kind: "record" }> | undefined;
 let worker: Worker | undefined;
 let previewUrl: string | undefined;
 let revision = 0;
@@ -93,6 +96,7 @@ function reset() {
   revision++;
   finish();
   downloads.clear();
+  record = undefined;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     ".exports button",
   ))
@@ -104,8 +108,12 @@ function reset() {
   status.value = "";
 }
 
-function save(format: string, text: string) {
-  downloads.set(format, text);
+function save(format: Format, text: string) {
+  if (!record) return;
+  downloads.set(format, {
+    name: proofFilename(record.system, record.source, format),
+    text,
+  });
   document.querySelector<HTMLButtonElement>("#" + format)!.disabled = false;
 }
 
@@ -130,6 +138,7 @@ function run(job: Job) {
       document.querySelector<HTMLInputElement>(
         'input[value="' + data.system + '"]',
       )!.checked = true;
+      record = data;
       save("json", data.json);
       remember(data.json);
       show("drawing");
@@ -224,12 +233,12 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   ".exports button",
 )) {
   button.onclick = () => {
-    const text = downloads.get(button.id);
-    if (!text) return;
+    const download = downloads.get(button.id);
+    if (!download) return;
     const link = document.createElement("a");
-    link.download = "sequent." + button.id;
+    link.download = download.name;
     link.href = URL.createObjectURL(
-      new Blob([text], {
+      new Blob([download.text], {
         type: button.id === "svg" ? "image/svg+xml" : "text/plain",
       }),
     );
