@@ -1,10 +1,18 @@
 import type { Formula, Goal, System } from "../domain/proof.ts";
 
+export type ParseIssue =
+  | "missingParen"
+  | "missingFormula"
+  | "missingArrow"
+  | "singleConclusion"
+  | "trailing";
 export class ParseError extends Error {
+  readonly issue: ParseIssue;
   readonly start: number;
   readonly end: number;
-  constructor(message: string, start: number, end: number) {
-    super(message);
+  constructor(issue: ParseIssue, start: number, end: number) {
+    super(issue);
+    this.issue = issue;
     this.start = start;
     this.end = end;
   }
@@ -17,9 +25,9 @@ export function parseGoal(source: string, system: System): Goal {
     while (token && /^\s/u.test(token[0])) token = tokens.next().value;
   }
   skipSpace();
-  function fail(message: string): never {
+  function fail(issue: ParseIssue): never {
     const start = token?.index ?? source.length;
-    throw new ParseError(message, start, start + (token?.[0].length ?? 0));
+    throw new ParseError(issue, start, start + (token?.[0].length ?? 0));
   }
   function take(...choices: string[]): boolean {
     if (!token || !choices.includes(token[0])) return false;
@@ -33,11 +41,11 @@ export function parseGoal(source: string, system: System): Goal {
     if (take("⊥")) return { kind: "bottom" };
     if (take("(")) {
       const inner = expression();
-      if (!take(")")) fail("閉じ括弧が必要です");
+      if (!take(")")) fail("missingParen");
       return inner;
     }
     const name = token?.[0];
-    if (!name || !/^[\p{L}_]/u.test(name)) fail("論理式が必要です");
+    if (!name || !/^[\p{L}_]/u.test(name)) fail("missingFormula");
     take(name);
     return { kind: "atom", name };
   }
@@ -57,13 +65,13 @@ export function parseGoal(source: string, system: System): Goal {
     return formulas;
   }
   const left = token && token[0] !== "⇒" && token[0] !== "|-" ? context() : [];
-  if (!take("⇒", "|-")) fail("⇒ が必要です");
+  if (!take("⇒", "|-")) fail("missingArrow");
   if (system === "LJ") {
     const conclusion = expression();
-    if (token) fail("LJ の右辺には一式だけ指定してください");
+    if (token) fail("singleConclusion");
     return { system, sequent: { left, right: [conclusion] } };
   }
   const right = token ? context() : [];
-  if (token) fail("終式の末尾に余分な文字があります");
+  if (token) fail("trailing");
   return { system, sequent: { left, right } };
 }

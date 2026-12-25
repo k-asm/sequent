@@ -1,3 +1,4 @@
+import type { Message } from "./locale.ts";
 import { typescriptEngine } from "./adapters/engine/ts/index.ts";
 import { parseGoal, ParseError } from "./adapters/parse.ts";
 import { loadProof, saveProof } from "./adapters/record.ts";
@@ -18,7 +19,7 @@ export type Response =
       nodes: number;
     }
   | { kind: "rendered"; svg: string; tex: string }
-  | { kind: "message"; text: string; range?: [number, number] };
+  | { kind: "message"; message: Message; range?: [number, number] };
 
 const budget = { maxStates: 10000, maxNodes: 10000 };
 const maxExpandedNodes = 2000;
@@ -41,14 +42,15 @@ export async function runJob(
             source: job.source,
           };
     if (!("proof" in result)) {
-      const text =
+      const message =
         result.kind === "unprovable"
-          ? "導出不能です"
+          ? "unprovable"
           : result.kind === "limit"
-            ? (result.stage === "search" ? "探索" : "変換") +
-              "の上限に達しました"
-            : "証明の生成に失敗しました";
-      send({ kind: "message", text });
+            ? result.stage === "search"
+              ? "searchLimit"
+              : "convertLimit"
+            : "proofError";
+      send({ kind: "message", message });
       return;
     }
     const { source } = result;
@@ -65,7 +67,7 @@ export async function runJob(
     if (svg.kind === "limit" || tex.kind === "limit") {
       send({
         kind: "message",
-        text: "図の展開上限に達しました。JSON は保存できます",
+        message: "renderLimit",
       });
       return;
     }
@@ -74,16 +76,13 @@ export async function runJob(
     if (error instanceof ParseError && job.kind === "prove") {
       send({
         kind: "message",
-        text: error.message,
+        message: error.issue,
         range: [error.start, error.end],
       });
     } else {
       send({
         kind: "message",
-        text:
-          job.kind === "load"
-            ? "証明ファイルを読み込めません"
-            : "処理に失敗しました",
+        message: job.kind === "load" ? "loadError" : "processingError",
       });
     }
   }

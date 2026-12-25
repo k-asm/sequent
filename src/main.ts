@@ -1,3 +1,4 @@
+import { messages, type Locale, type Message } from "./locale.ts";
 import type { Job, Response } from "./worker.ts";
 
 const source = document.querySelector<HTMLTextAreaElement>("#source")!;
@@ -11,6 +12,64 @@ const downloads = new Map<string, string>();
 let worker: Worker | undefined;
 let previewUrl: string | undefined;
 let revision = 0;
+
+const selector = document.querySelector<HTMLSelectElement>("#locale")!;
+let locale: Locale = "ja";
+let currentMessage: Message | undefined;
+function show(message: Message) {
+  currentMessage = message;
+  status.value = messages[message][locale];
+}
+function changeLocale(value: Locale) {
+  locale = value;
+  selector.value = value;
+  document.documentElement.lang = value;
+  document.title = messages.title[value];
+  for (const element of document.querySelectorAll<HTMLElement>(
+    "[data-message]",
+  )) {
+    element.textContent = messages[element.dataset.message as Message][value];
+  }
+  document
+    .querySelector("#symbols")!
+    .setAttribute("aria-label", messages.symbols[value]);
+  document
+    .querySelector("section")!
+    .setAttribute("aria-label", messages.diagram[value]);
+  const image = preview.querySelector("img");
+  if (image) image.alt = messages.diagram[value];
+  if (currentMessage) show(currentMessage);
+}
+try {
+  changeLocale(localStorage.getItem("locale") === "en" ? "en" : "ja");
+} catch {
+  changeLocale("ja");
+}
+selector.onchange = () => {
+  changeLocale(selector.value === "en" ? "en" : "ja");
+  try {
+    localStorage.setItem("locale", locale);
+  } catch {
+    /* Storage can be blocked. */
+  }
+};
+const apple = /Mac|iPhone|iPad/.test(navigator.platform);
+start.querySelector("kbd")!.textContent = apple ? "⌘ Enter" : "Ctrl + Enter";
+start.setAttribute("aria-keyshortcuts", "Meta+Enter Control+Enter");
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key !== "Enter" ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.altKey ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.repeat ||
+    start.disabled
+  )
+    return;
+  event.preventDefault();
+  form.requestSubmit(start);
+});
 
 function finish() {
   worker?.terminate();
@@ -28,6 +87,7 @@ function reset() {
     button.disabled = true;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   preview.replaceChildren();
+  currentMessage = undefined;
   status.value = "";
 }
 
@@ -44,11 +104,11 @@ function run(job: Job) {
   worker = active;
   start.disabled = true;
   stop.hidden = false;
-  status.value = job.kind === "prove" ? "探索中…" : "検査中…";
+  show(job.kind === "prove" ? "searching" : "checking");
   active.onerror = () => {
     if (worker !== active) return;
     finish();
-    status.value = "処理を続行できません";
+    show("failed");
   };
   active.onmessage = ({ data }: MessageEvent<Response>) => {
     if (active !== worker) return;
@@ -59,12 +119,12 @@ function run(job: Job) {
       )!.checked = true;
       save("json", data.json);
       remember(data.json);
-      status.value = "証明を検査しました。描画中…";
+      show("drawing");
       return;
     }
     finish();
     if (data.kind === "message") {
-      status.value = data.text;
+      show(data.message);
       if (data.range) {
         source.focus();
         source.setSelectionRange(...data.range);
@@ -74,13 +134,13 @@ function run(job: Job) {
     save("tex", data.tex);
     save("svg", data.svg);
     const image = new Image();
-    image.alt = "証明図";
+    image.alt = messages.diagram[locale];
     previewUrl = URL.createObjectURL(
       new Blob([data.svg], { type: "image/svg+xml" }),
     );
     image.src = previewUrl;
     preview.replaceChildren(image);
-    status.value = "証明が見つかりました";
+    show("proved");
   };
   active.postMessage(job);
 }
@@ -114,7 +174,7 @@ form.onsubmit = (event) => {
 form.oninput = reset;
 stop.onclick = () => {
   finish();
-  status.value = "中断しました";
+  show("cancelled");
 };
 document.querySelector<HTMLButtonElement>("#open")!.onclick = () =>
   file.click();
@@ -128,7 +188,7 @@ file.onchange = async () => {
     const json = await selected.text();
     if (pending === revision) run({ kind: "load", json });
   } catch {
-    if (pending === revision) status.value = "ファイルを開けません";
+    if (pending === revision) show("fileError");
   }
 };
 for (const symbol of ["⇒", "¬", "∧", "∨", "→", "⊥"]) {

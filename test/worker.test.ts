@@ -34,9 +34,10 @@ test("worker reports invalid input and unprovability without a record", async ()
     source: "⇒ p,q",
   });
   assert.equal(invalid[0]?.kind, "message");
+  assert.equal(invalid[0].message, "singleConclusion");
   assert.deepEqual(invalid[0].range, [3, 4]);
   assert.deepEqual(
     await messages({ kind: "prove", system: "LJ", source: "⇒ p∨¬p" }),
-    [{ kind: "message", text: "導出不能です" }],
+    [{ kind: "message", message: "unprovable" }],
   );
 });

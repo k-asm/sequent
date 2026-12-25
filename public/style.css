@@ -129,3 +129,27 @@ button:disabled {
     gap: 0.8rem;
   }
 }
+.settings {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+select {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #b4c2be;
+  border-radius: 5px;
+  padding: 0.45rem;
+}
+kbd {
+  font: inherit;
+  font-size: 0.8em;
+  margin-left: 0.55rem;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  kbd {
+    display: none;
+  }
+}
