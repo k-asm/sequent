@@ -38,7 +38,7 @@ type Goal = {
 }[System]
 
 type Rule<S extends System> =
-  | "id" | "bottomL" | "andL" | "andR" | "orL" | "impL" | "impR"
+  | "id" | "bottomL" | "andL" | "andR" | "orL" | "impL" | "cut" | "impR"
   | "exchangeL" | "weakeningL" | "contractionL"
   | (S extends "LK"
       ? "orR" | "exchangeR" | "weakeningR" | "contractionR"
@@ -49,8 +49,8 @@ type Step<S extends System> = {
   readonly principal: { side: "left" | "right"; index: number } | null
 } & (
   | { rule: "id" | "bottomL"; premises: readonly [] }
-  | { rule: "andR" | "orL" | "impL"; premises: readonly [number, number] }
-  | { rule: Exclude<Rule<S>, "id" | "bottomL" | "andR" | "orL" | "impL">
+  | { rule: "andR" | "orL" | "impL" | "cut"; premises: readonly [number, number] }
+  | { rule: Exclude<Rule<S>, "id" | "bottomL" | "andR" | "orL" | "impL" | "cut">
       premises: readonly [number] }
 )
 
@@ -133,7 +133,7 @@ G4ip の左含意は[訂正版の規則](https://research-repository.st-andrews.
 
 この実装では、仮定の置換時に必要な推論を直接生成し、交換・弱化・縮約で文脈を整える。変換中の各ノードを生成時に上限へ算入する。
 
-探索と変換はいずれもカットを使わない。カットを含む導出にカット除去を施す段階は設けていない。出力規則表にはカットがないため、読み込んだ記録にカットがあれば検査で拒否する。
+探索と変換はいずれもカットを使わない。カットを含む導出にカット除去を施す段階は設けていない。カット導入は任意の後処理とする。規則表 1 はカットなし、規則表 2 は限定したカットを許す。
 
 ## 構造規則の最適化
 
