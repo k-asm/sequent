@@ -1,7 +1,7 @@
 import type { Rule, System } from "./domain/proof.ts";
 
 type Explanation = { en: string; ja: string };
-export const rules: Record<Rule<System>, Explanation> = {
+export const rules: Record<Exclude<Rule<System>, "cut">, Explanation> = {
   id: {
     en: "A ⇒ A closes a branch. The same formula occurs on both sides.",
     ja: "【恒等公理】A ⇒ A で枝を閉じます。左右に同じ論理式が現れます。",

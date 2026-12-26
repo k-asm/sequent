@@ -73,5 +73,8 @@ test("the cut-free record format rejects cut even with valid premises", () => {
       { rule: "cut", conclusion: goal, premises: [0, 0], principal: null },
     ],
   };
-  assert.throws(() => loadProof(JSON.stringify(record), 10), /証明の検査/);
+  assert.throws(
+    () => loadProof(JSON.stringify(record), 10),
+    /証明ファイルの形式/,
+  );
 });

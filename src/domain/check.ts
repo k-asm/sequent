@@ -46,6 +46,24 @@ function validStep(
       (system === "LJ" || !right.length)
     );
 
+  if (rule === "cut") {
+    const [first, second] = premises;
+    const a = first?.right[0];
+    return (
+      principal === null &&
+      premises.length === 2 &&
+      !!a &&
+      first!.right.length === 1 &&
+      !!second?.left[0] &&
+      equal(a, second.left[0]) &&
+      matches(
+        step.conclusion,
+        [...first!.left, ...second.left.slice(1)],
+        second.right,
+      )
+    );
+  }
+
   const isLeft = rule.endsWith("L");
   const side = isLeft ? "left" : "right";
   if (!principal || principal.side !== side) return false;

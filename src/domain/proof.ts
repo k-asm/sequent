@@ -22,6 +22,7 @@ export type Rule<S extends System> =
   | "andL"
   | "andR"
   | "orL"
+  | "cut"
   | "impL"
   | "impR"
   | "exchangeL"
@@ -40,13 +41,13 @@ export type Step<S extends System> = {
 } & (
   | { readonly rule: "id" | "bottomL"; readonly premises: readonly [] }
   | {
-      readonly rule: "andR" | "orL" | "impL";
+      readonly rule: "andR" | "orL" | "impL" | "cut";
       readonly premises: readonly [number, number];
     }
   | {
       readonly rule: Exclude<
         Rule<S>,
-        "id" | "bottomL" | "andR" | "orL" | "impL"
+        "id" | "bottomL" | "andR" | "orL" | "impL" | "cut"
       >;
       readonly premises: readonly [number];
     }

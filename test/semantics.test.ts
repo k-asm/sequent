@@ -1,3 +1,5 @@
+import { introduceCuts } from "../src/domain/cut.ts";
+import { expandedSize } from "../src/domain/size.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { typescriptEngine } from "../src/adapters/engine/ts/index.ts";
@@ -100,5 +102,16 @@ for (const system of ["LK", "LJ"] as const) {
       }
     }
     assert.equal(proved, 3147);
+    const a = "((p→q)→((q→p)→(p→p)))";
+    const goal = parseGoal("⇒ " + a + "∧" + a, system);
+    const result = await prove(typescriptEngine, goal, {
+      maxNodes: 10000,
+      maxStates: 10000,
+    });
+    assert.equal(result.kind, "proved");
+    const shortened = introduceCuts(goal, result.proof, 10000);
+    assert.ok(expandedSize(shortened) < expandedSize(result.proof));
+    for (const step of shortened.steps)
+      assert.ok(interpretations.every((m) => !m.refutes(step.conclusion)));
   });
 }

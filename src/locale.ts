@@ -46,9 +46,13 @@ export const messages = {
     ja: "G4ip → LJ。G4ip は前件の形に応じた含意左規則を使います。例えば p, p → q ⇒ q の探索は p, q ⇒ q に帰着します。LJ では恒等公理と →L だけで短い証明を作れます。実際の変換では、文脈を整えるために弱化・交換・縮約も使います。",
   },
   cut: { en: "Cut and cut-free proofs", ja: "カットとカットなしの証明" },
+  cutOption: {
+    en: "Use cut to shorten repeated derivations",
+    ja: "カットで繰り返しのある証明を短縮する",
+  },
   cutExplanation: {
-    en: "Cut joins two derivations through an intermediate formula. For example, from Γ ⇒ A and A, Δ ⇒ B it yields Γ, Δ ⇒ B, removing the cut formula A. The cut elimination theorem guarantees a cut-free proof for every sequent provable in LK or LJ. The app searches without cut and constructs such a proof directly. The checker also rejects cut steps in imported records.",
-    ja: "カットは、中間の式を介して二つの導出をつなぐ規則です。例えば Γ ⇒ A と A, Δ ⇒ B から、カット式 A を消して Γ, Δ ⇒ B を導きます。カット除去定理により、LK または LJ で証明できるシークエントには、カットを使わない証明も存在します。このアプリではカットを使わずに探索し、そのような証明を直接構成します。読み込んだ記録にカットがあれば検査で拒否します。",
+    en: "Cut joins two derivations through an intermediate formula. For example, from Γ ⇒ A and A, Δ ⇒ B it yields Γ, Δ ⇒ B, removing the cut formula A. The cut elimination theorem guarantees a cut-free proof for every sequent provable in LK or LJ. The app searches without cut and constructs such a proof directly. When enabled, the app can use a cut to prove a repeated conjunct once and reuse it in both branches.",
+    ja: "カットは、中間の式を介して二つの導出をつなぐ規則です。例えば Γ ⇒ A と A, Δ ⇒ B から、カット式 A を消して Γ, Δ ⇒ B を導きます。カット除去定理により、LK または LJ で証明できるシークエントには、カットを使わない証明も存在します。このアプリではカットを使わずに探索し、そのような証明を直接構成します。オプションを有効にすると、同じ式を二度導く連言の証明で、カットを使って一度の導出を両方の前提に利用できます。",
   },
   common: { en: "Shared rules", ja: "共通の規則" },
   open: {

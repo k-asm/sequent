@@ -230,7 +230,12 @@ function remember(json: string) {
 form.onsubmit = (event) => {
   event.preventDefault();
   const system = new FormData(form).get("system") === "LK" ? "LK" : "LJ";
-  run({ kind: "prove", system, source: source.value });
+  run({
+    kind: "prove",
+    system,
+    source: source.value,
+    cut: document.querySelector<HTMLInputElement>("#cutOption")!.checked,
+  });
 };
 form.oninput = reset;
 stop.onclick = () => {

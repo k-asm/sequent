@@ -16,6 +16,7 @@ const labels: Record<Rule<System>, string> = {
   orR: "∨R",
   orR0: "∨R₀",
   orR1: "∨R₁",
+  cut: "Cut",
   impL: "→L",
   impR: "→R",
   exchangeL: "EL",

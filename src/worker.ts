@@ -1,3 +1,4 @@
+import { introduceCuts } from "./domain/cut.ts";
 import { proofStem } from "./adapters/filename.ts";
 import type { Message } from "./locale.ts";
 import { typescriptEngine } from "./adapters/engine/ts/index.ts";
@@ -9,7 +10,7 @@ import { prove } from "./application/prove.ts";
 import type { System } from "./domain/proof.ts";
 
 export type Job =
-  | { kind: "prove"; system: System; source: string }
+  | { kind: "prove"; cut?: boolean; system: System; source: string }
   | { kind: "load"; json: string };
 export type Response =
   | {
@@ -56,13 +57,17 @@ export async function runJob(
       return;
     }
     const { source } = result;
-    const { proof } = result;
+    const goal = parseGoal(source, result.proof.system);
+    const proof =
+      job.kind === "prove" && job.cut
+        ? introduceCuts(goal, result.proof, budget.maxNodes)
+        : result.proof;
     send({
       kind: "record",
       source,
       system: proof.system,
       nodes: proof.steps.length,
-      stem: await proofStem(parseGoal(source, proof.system)),
+      stem: await proofStem(goal),
       json: saveProof(source, proof),
     });
     const svg = renderSvg(proof, maxExpandedNodes, measure);

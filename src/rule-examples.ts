@@ -52,7 +52,7 @@ function lj(steps: Step<"LJ">[]): Proof {
 function lk(steps: Step<"LK">[]): Proof {
   return { system: "LK", steps, root: steps.length - 1 };
 }
-const examples: Record<Rule<System>, Proof> = {
+const examples: Record<Exclude<Rule<System>, "cut">, Proof> = {
   id: lj([id(p)]),
   bottomL: lj([
     {
@@ -171,7 +171,7 @@ const examples: Record<Rule<System>, Proof> = {
   ]),
 };
 
-export function ruleExample(rule: Rule<System>): CheckedProof {
+export function ruleExample(rule: Exclude<Rule<System>, "cut">): CheckedProof {
   const candidate = examples[rule];
   const step = candidate.steps[candidate.root]!;
   const proof =

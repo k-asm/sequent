@@ -4,7 +4,7 @@ import { parseGoal } from "./parse.ts";
 
 type RecordV1 = Proof & {
   format: 1;
-  rules: 1;
+  rules: 1 | 2;
   source: string;
   goal: Goal["sequent"];
 };
@@ -59,7 +59,7 @@ function record(value: unknown, maxNodes: number): value is RecordV1 {
   if (
     !object(value) ||
     value.format !== 1 ||
-    value.rules !== 1 ||
+    (value.rules !== 1 && value.rules !== 2) ||
     typeof value.source !== "string" ||
     (value.system !== "LK" && value.system !== "LJ") ||
     !Number.isSafeInteger(value.root) ||
@@ -70,7 +70,10 @@ function record(value: unknown, maxNodes: number): value is RecordV1 {
   const system = value.system;
   return (
     sequent(value.goal, system) &&
-    value.steps.every((step) => validStep(step, system))
+    value.steps.every(
+      (step) =>
+        validStep(step, system) && (value.rules === 2 || step.rule !== "cut"),
+    )
   );
 }
 
@@ -80,7 +83,7 @@ export function saveProof(source: string, proof: CheckedProof): string {
   const data: RecordV1 = {
     ...proof,
     format: 1,
-    rules: 1,
+    rules: proof.steps.some((step) => step.rule === "cut") ? 2 : 1,
     source,
     goal: goal.sequent,
   };
