@@ -1,8 +1,8 @@
 export type Locale = "ja" | "en";
 export const messages = {
   title: {
-    ja: "LK・LJ の証明図を生成 | sequent",
-    en: "LK and LJ Proof Tree Generator | sequent",
+    ja: "LK・LJ の証明図生成ツール",
+    en: "LK and LJ Proof Tree Generator",
   },
   description: {
     en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
