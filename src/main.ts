@@ -54,7 +54,8 @@ const exampleTitles = examples.map((example) => {
 });
 
 function updateLocale() {
-  locale = location.pathname.startsWith("/ja/") ? "ja" : "en";
+  const japanese = new URL("./ja/", import.meta.url);
+  locale = location.pathname.startsWith(japanese.pathname) ? "ja" : "en";
   document.documentElement.lang = locale;
   examples.forEach((example, index) => {
     exampleTitles[index]!.textContent = example.title[locale];

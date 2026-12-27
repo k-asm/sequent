@@ -7,11 +7,19 @@ import { ruleGroups, rules } from "../src/rules.ts";
 import { label } from "../src/adapters/render/format.ts";
 import { messages } from "../src/locale.ts";
 
-const paths = { en: "/", ja: "/ja/" };
+const paths = { en: "./", ja: "ja/" };
 const site = process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
-if (site && (site.protocol !== "https:" || site.href !== site.origin + "/")) {
-  throw new Error("SITE_URL must be an HTTPS origin, e.g. https://example.org");
+if (
+  site &&
+  (site.protocol !== "https:" ||
+    site.href !== site.origin + site.pathname ||
+    !/^\/(?:[\w.-]+\/)*$/.test(site.pathname))
+) {
+  throw new Error(
+    "SITE_URL must be an HTTPS base URL, e.g. https://k-asm.github.io/sequent/",
+  );
 }
+const base = site?.pathname ?? "/";
 const template = await readFile("public/index.html", "utf8");
 const measure = (text) => Array.from(text).length * 12;
 const cutDiagram = renderDiagram(
@@ -54,6 +62,7 @@ const pages = await Promise.all(
       ]),
     );
     const html = template
+      .replaceAll("{{base}}", base)
       .replace('<html lang="en">', `<html lang="${locale}">`)
       .replace(
         `hreflang="${locale}"`,
@@ -79,7 +88,7 @@ const pages = await Promise.all(
 );
 if (!site)
   console.warn(
-    "Set SITE_URL to the public HTTPS origin to generate canonical and hreflang links.",
+    "Set SITE_URL to the public HTTPS base URL to generate canonical and hreflang links.",
   );
 await rm("dist", { recursive: true, force: true });
 await build({
@@ -96,6 +105,6 @@ await build({
   legalComments: "none",
 });
 for (const { path, html } of pages) {
-  await mkdir("dist" + path, { recursive: true });
-  await writeFile("dist" + path + "index.html", html);
+  await mkdir("dist/" + path, { recursive: true });
+  await writeFile("dist/" + path + "index.html", html);
 }
