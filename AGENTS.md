@@ -9,7 +9,7 @@
 
 ## Development
 
-- Use Node.js 24, pnpm 12, and TypeScript 7 or later.
+- Use mise with Node.js 24, pnpm 12, and TypeScript 7 or later. Keep the pnpm version in `mise.toml` aligned with `package.json`.
 - Add regression tests for behavioral changes.
 - Run `pnpm check` before committing.
 - Run `pnpm build` when changes affect the deployed application.

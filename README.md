@@ -6,9 +6,11 @@ Enter a propositional sequent to generate a proof tree in LK or LJ. This static 
 
 ## Development
 
-Use Node.js 24 and pnpm 12.
+Install [mise](https://mise.jdx.dev/getting-started.html) and activate it in your shell. From the repository root, install the latest stable Node.js 24 release and the pnpm version specified in `mise.toml`.
 
 ```sh
+mise install node@24
+mise install pnpm
 pnpm install --frozen-lockfile
 pnpm check
 pnpm build
@@ -16,6 +18,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
 Open [localhost:8000](http://127.0.0.1:8000/) in your browser. Serve the contents of `dist/`. See `wrangler.jsonc` for the Cloudflare Workers Static Assets configuration.
+
+When Node.js publishes a security fix, rerun `mise install node@24` and check `node --version`. Mise can reuse an older installed 24.x release. CI fetches the latest 24.x release on every run and logs both tool versions.
 
 ## Pull requests
 

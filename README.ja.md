@@ -6,9 +6,11 @@
 
 ## 開発
 
-Node.js 24 と pnpm 12 を使用します。
+[mise](https://mise.jdx.dev/getting-started.html) をインストールし、シェルで有効にしてください。リポジトリのルートで Node.js 24 系の最新安定版と、`mise.toml` に指定したバージョンの pnpm をインストールします。
 
 ```sh
+mise install node@24
+mise install pnpm
 pnpm install --frozen-lockfile
 pnpm check
 pnpm build
@@ -16,6 +18,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
 ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
+
+Node.js のセキュリティ修正が公開されたら、`mise install node@24` を再実行し、`node --version` で確認してください。mise はインストール済みの古い 24 系を使うことがあります。CI は毎回 24 系の最新版を取得し、両ツールのバージョンをログに記録します。
 
 ## プルリクエスト
 
