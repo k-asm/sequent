@@ -11,7 +11,9 @@ const file = document.querySelector<HTMLInputElement>("#file")!;
 const stop = document.querySelector<HTMLButtonElement>("#stop")!;
 const start = document.querySelector<HTMLButtonElement>("#start")!;
 const copyTex = document.querySelector<HTMLButtonElement>("#copy-tex")!;
-const fallback = document.querySelector<HTMLTextAreaElement>("#tex-fallback")!;
+const toast = document.querySelector<HTMLElement>("#toast")!;
+let toastTimer: number | undefined;
+let toastMessage: "texCopied" | "copyFailed" | undefined;
 let tex = "";
 type Format = "json" | "svg";
 const downloads = new Map<string, { name: string; text: string }>();
@@ -91,6 +93,7 @@ function updateLocale() {
   const image = preview.querySelector("img");
   if (image) image.alt = messages.diagram[locale];
   if (currentMessage) show(currentMessage);
+  if (toastMessage) toast.textContent = messages[toastMessage][locale];
 }
 window.addEventListener("popstate", updateLocale);
 for (const link of document.querySelectorAll<HTMLAnchorElement>("#locale a")) {
@@ -133,8 +136,7 @@ function reset() {
   downloads.clear();
   tex = "";
   copyTex.hidden = true;
-  fallback.hidden = true;
-  fallback.value = "";
+  clearToast();
   record = undefined;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     ".exports button",
@@ -206,21 +208,29 @@ function run(job: Job) {
   active.postMessage(job);
 }
 
+function clearToast() {
+  window.clearTimeout(toastTimer);
+  toastMessage = undefined;
+  toast.textContent = "";
+}
+
 copyTex.onclick = async () => {
   const current = revision;
+  let message: "texCopied" | "copyFailed";
   try {
     await navigator.clipboard.writeText(tex);
-    if (revision !== current) return;
-    fallback.hidden = true;
-    show("texCopied");
+    message = "texCopied";
   } catch {
-    if (revision !== current) return;
-    fallback.value = tex;
-    fallback.hidden = false;
-    fallback.focus();
-    fallback.select();
-    show("copyManually");
+    message = "copyFailed";
   }
+  if (revision !== current) return;
+  clearToast();
+  toastMessage = message;
+  toast.textContent = messages[message][locale];
+  toastTimer = window.setTimeout(
+    clearToast,
+    message === "texCopied" ? 2500 : 5000,
+  );
 };
 
 const database = indexedDB.open("sequent", 1);

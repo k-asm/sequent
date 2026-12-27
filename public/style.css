@@ -113,7 +113,21 @@ button:disabled {
   font-size: 0.875rem;
   color: #08665c;
 }
-#tex-fallback[hidden] {
+#toast {
+  position: fixed;
+  z-index: 1;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85vw;
+  padding: 0.65rem 1rem;
+  border-radius: 6px;
+  background: #192c32;
+  color: white;
+  pointer-events: none;
+}
+#toast:empty {
   display: none;
 }
 #preview {

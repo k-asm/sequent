@@ -10,9 +10,9 @@ export const messages = {
   },
   copyTex: { en: "Copy TeX", ja: "TeX をコピー" },
   texCopied: { en: "TeX copied.", ja: "TeX をコピーしました。" },
-  copyManually: {
-    en: "Clipboard access unavailable. Copy the selected TeX below.",
-    ja: "クリップボードを使えません。下の選択範囲をコピーしてください。",
+  copyFailed: {
+    en: "Could not copy TeX. Check your browser’s clipboard permissions.",
+    ja: "TeX をコピーできませんでした。ブラウザのクリップボードの許可設定を確認してください。",
   },
   examples: { en: "Example sequents", ja: "終式の例" },
   license: {
