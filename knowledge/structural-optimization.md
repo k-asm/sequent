@@ -1,28 +1,30 @@
 ---
 type: decision
-title: 構造規則の最適化
-description: LK・LJ の構造規則を整理する処理と採用条件。
+title: Structural rule optimization
+description: How the app simplifies LK and LJ proofs and decides whether to accept a candidate.
 ---
 
-# 構造規則の最適化
+# Structural rule optimization
 
-[探索導出からの変換](proof-system.md)では、含意左規則の両前提に共通の文脈を持たせると、弱化・交換・縮約が増える。特に LJ では、変換時に利用可能な仮定を両方の前提に加え、結論側で重複を整理する。
+English · [日本語](ja/structural-optimization.md)
 
-## 実装と採用条件
+During [translation](proof-system.md), giving both premises of implication left a common context increases the number of weakenings, exchanges, and contractions. In LJ, translation adds available assumptions to both premises and removes duplicates in the conclusion.
 
-証明生成時に、変換後の LK・LJ 証明を検査し、独立した最適化処理で構造規則を整理する。各論理規則の前提から必要な文脈を組み直し、余分な重複を縮約してから、必要な弱化と交換を加える。含意左規則では両前提の文脈を個別に扱う。共通の文脈が必要な規則では、両前提で使う式を揃える。
+## Implementation and acceptance criteria
 
-候補が元の終式と一致し、検査を通り、共有部分を木に展開したノード数が厳密に減る場合に採用する。式の順序と重複も照合する。例えば `p→q, p ⇒ q` では入力順を復元するために左交換を一回残す。処理量の上限に達した場合や候補が長くなる場合は、検査済みの元の証明を使う。
+After checking the translated LK or LJ proof, a separate optimization pass reconstructs contexts from the premises of each logical rule. It contracts surplus copies before adding the necessary weakenings and exchanges. It handles the two premises of implication left independently and aligns formulas across premises for rules that require a common context.
 
-生成した証明は JSON・SVG・TeX で共通に使う。保存済みの JSON を開いた場合は記録された証明を再検査して復元する。最適化は変換成功後に実行するため、変換途中でノード上限に達した場合は上限到達を返す。
+Accept a candidate only if it passes the checker, preserves the end sequent including order and multiplicity, and strictly reduces the node count after unfolding shared subproofs. For example, `p→q, p ⇒ q` retains one left exchange to restore the input order. Keep the original checked proof if the work limit is reached or the candidate fails to shorten the tree.
 
-## 測定結果
+JSON, SVG, and TeX use the same generated proof. Opening a saved JSON record checks and restores the recorded proof. Optimization runs after successful translation, so reaching the node limit during translation still returns a limit result.
 
-変換後の証明から連続する構造規則をたどり、各前提で必要な式を残して文脈を再構成した。含意左規則では両前提の文脈を個別に調整し、LJ の連言左規則と選言左規則では必要な共通文脈を組み直した。再構成できない箇所では元の推論を使った。
+## Measurements
 
-下表は共有部分を木に展開したときの全ノード数を示す。変換直後の証明、一時的な試作、実装した最適化の結果を比較した。各候補は既存の検査器で元の終式と照合した。
+The prototype followed chains of structural rules in translated proofs and kept the formulas needed by each premise. It adjusted the premises of implication left separately and reconstructed shared contexts for conjunction left and disjunction left in LJ. It retained the original inference where reconstruction failed.
 
-| 体系 | 終式 | 変換直後 | 試作 | 実装 |
+The table counts all nodes in the unfolded tree. It compares the translated proof, a temporary prototype, and the implemented optimization. The existing checker verified each candidate against the original end sequent.
+
+| Calculus | End sequent | Translated | Prototype | Implemented |
 | --- | --- | ---: | ---: | ---: |
 | LJ | `p, p→q ⇒ q` | 13 | 3 | 3 |
 | LK | `p, p→q ⇒ q` | 7 | 3 | 3 |
@@ -30,12 +32,12 @@ description: LK・LJ の構造規則を整理する処理と採用条件。
 | LJ | `p→q, q→r, p ⇒ r` | 52 | 9 | 9 |
 | LJ | `⇒ ¬¬(p∨¬p)` | 24 | 13 | 11 |
 | LJ | `(p∨q)→(r∧s), (r→t)∧(s→u) ⇒ (p→t)∧(q→u)` | 393 | 59 | 37 |
-| LK | 同上 | 111 | 122 | 65 |
-| LJ | [四通りの場合分け](interface.md) | 529 | 493 | 67 |
-| LK | [四通りの場合分け](interface.md) | 1,829 | 1,702 | 1,061 |
+| LK | Same as above | 111 | 122 | 65 |
+| LJ | [Four cases](interface.md) | 529 | 493 | 67 |
+| LK | [Four cases](interface.md) | 1,829 | 1,702 | 1,061 |
 
-## 任意のカット導入
+## Optional cut introduction
 
-連言右規則の両前提が同じ列のシークエント Γ ⇒ A で、後件が一式の場合に限る。第一前提を残し、二つの初期式 A ⇒ A から A ⇒ A∧A を導く。両者をカットして Γ ⇒ A∧A を得る。新しい補題は合成しない。
+Apply this pass only when both premises of conjunction right have the identical sequent Γ ⇒ A, with exactly one formula on the right. Keep the first premise and derive A ⇒ A∧A from two instances of A ⇒ A. Cut on A to obtain Γ ⇒ A∧A. The pass uses an existing lemma.
 
-第二前提の展開数が 3 を超える場合に短縮できる。展開数は整数で厳密に比較する。共有する部分証明は他の参照があれば残す。保存ノード数の上限を超えた場合や再検査に失敗した場合は元の証明を使う。
+The replacement shortens the tree when the second premise has more than three nodes after unfolding. The pass compares exact integer counts and retains shared subproofs with other references. If the stored node limit is exceeded or the new proof fails verification, keep the original proof.

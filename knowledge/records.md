@@ -1,19 +1,21 @@
 ---
 type: decision
-title: 証明の保存と出力
-description: JSON による再現、作業の復元、TeX・SVG の生成。
+title: Proof storage and output
+description: JSON records, session recovery, and TeX and SVG output.
 ---
 
-# 証明の保存と出力
+# Proof storage and output
 
-利用者がダウンロードできる JSON を長期保存と端末間の受け渡しに使う。元の入力、終式の構文木、LK・LJ の体系名と規則表の版、根ノード ID、各ノードの結論・規則名・主式位置・前提 ID を記録する。同じ部分証明は ID で共有する。ファイルを開くと[証明検査器](proof-system.md)が再検査し、再探索せずに証明図を復元する。
+English · [日本語](ja/records.md)
 
-IndexedDB は同じブラウザで前回の作業を再開するための自動保存に使う。サイトデータの消去で失われ得るため、利用者が保管する JSON を画面から書き出せるようにする。
+Downloadable JSON records support long-term storage and transfer between devices. Each record contains the original input, the syntax tree of the end sequent, the calculus (LK or LJ), the rule set version, and the root node ID. Each node records its conclusion, rule, principal formula position, and premise IDs. Shared subproofs use the same ID. On opening a file, the [proof checker](proof-system.md) verifies the record again and the app restores the diagram without repeating the search.
 
-検査済みの同じ証明から、bussproofs の `prooftree` 環境と単独で表示できる SVG を端末内で生成する。画面のプレビューには出力用の SVG を使う。右上のボタンで TeX の証明図だけをコピーする。コピーの成否はトーストで通知し、証明の状態表示を保持する。
+IndexedDB automatically saves the last session in the same browser. Clearing site data can erase it, so the app offers a JSON download for users to keep.
 
-JSON・SVG のファイル名は、体系名と、体系および解析済み終式の SHA-256 の先頭 16 桁を組み合わせる。例えば `LK-96586acc9c0f081d.svg` とする。空白や記号の表記が違っても、同じ構文木なら同じ名前になる。証明の導出過程はハッシュの入力に含めない。
+The browser generates a bussproofs `prooftree` environment and a standalone SVG from the same checked proof. The preview uses the exported SVG. The button in the upper right copies the TeX proof tree. A toast reports the result while the proof status stays visible.
 
-生成物について運営者が持つ権利に [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) を適用する。利用者の入力と第三者の権利は対象外とする。案内は画面のフッターに掲載し、出力ファイルにはライセンス表記を埋め込まない。
+JSON and SVG filenames combine the calculus name with the first 16 hexadecimal digits of the SHA-256 hash of the calculus and parsed end sequent. For example, `LK-96586acc9c0f081d.svg` identifies the same syntax tree regardless of whitespace or notation. The derivation is excluded from the hash.
 
-JSON の形式は 1 とする。規則表 1 はカットを拒否する。カットを含む証明には規則表 2 を使う。カットは Γ ⇒ A と A, Π ⇒ Λ から Γ, Π ⇒ Λ を導き、主式位置は null とする。LJ の Λ は一式とする。
+The operator applies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) to its rights in the generated output. User input and third-party rights are excluded. The notice appears in the footer and is omitted from exported files.
+
+The JSON format version is 1. Rule set 1 rejects cut. Proofs containing cut use rule set 2. Cut derives Γ, Π ⇒ Λ from Γ ⇒ A and A, Π ⇒ Λ. Its principal position is `null`. In LJ, Λ contains exactly one formula.

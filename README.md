@@ -1,10 +1,12 @@
-# sequent
+# LK and LJ Proof Tree Generator
 
-命題論理の終式から LK・LJ の証明図を生成する静的 Web アプリです。探索、変換、検査、保存、描画はブラウザ内で行います。
+English · [日本語](README.ja.md)
 
-## 開発
+Enter a propositional sequent to generate a proof tree in LK or LJ. This static web app searches for proofs, translates and checks derivations, saves records, and renders diagrams in your browser.
 
-Node.js 24 と pnpm 12 を使用します。
+## Development
+
+Use Node.js 24 and pnpm 12.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -13,21 +15,21 @@ pnpm build
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
+Open [localhost:8000](http://127.0.0.1:8000/) in your browser. Serve the contents of `dist/`. See `wrangler.jsonc` for the Cloudflare Workers Static Assets configuration.
 
-## 公開用ビルド
+## Production build
 
-英語版は `/`、日本語版は `/ja/` です。各ページの HTML、CSS、JavaScript は圧縮して `dist/` に出力します。公開ビルドでは実際の HTTPS オリジンを指定してください。英語版を既定とする canonical と相互の hreflang を生成します。
+The English page is available at `/` and the Japanese page at `/ja/`. The build minifies HTML, CSS, and JavaScript in `dist/`. Set `SITE_URL` to your public HTTPS origin to generate canonical and reciprocal hreflang links with English as the default.
 
 ```sh
 SITE_URL=https://example.org pnpm build
 ```
 
-## 入力と保存
+## Input and output
 
-- LK では `⇒ p ∨ ¬p`、LJ では `q, (p → q) → r ⇒ r` を試せます。ASCII でも `q, (p -> q) -> r |- r` と入力できます。
-- JSON で証明を保存し、再度開いて検査できます。前回の証明は同じブラウザの IndexedDB から復元します。
-- JSON と SVG はダウンロードできます。証明図の右上から TeX の `prooftree` 環境をコピーできます。貼り付け先のプリアンブルに `\usepackage{bussproofs}` を追加してください。
-- 現在の上限は探索状態 10,000 件、変換時の証明ノード 10,000 件、描画時の展開ノード 2,000 件です。描画上限を超えても JSON を保存できます。
+- Try `⇒ p ∨ ¬p` in LK or `q, (p → q) → r ⇒ r` in LJ. The ASCII form `q, (p -> q) -> r |- r` also works.
+- Save a proof as JSON and reopen it to check it again. The app restores the last proof from IndexedDB in the same browser.
+- Download JSON or SVG. Use the button in the upper right of the diagram to copy the TeX `prooftree` environment. Add `\usepackage{bussproofs}` to your document preamble.
+- The current limits are 10,000 search states, 10,000 proof nodes during translation, and 2,000 nodes in the expanded tree for rendering. You can still save JSON if the tree exceeds the rendering limit.
 
-[設計決定（OKF v0.3）](knowledge/index.md) · [実装設計](docs/implementation.md)
+[Design decisions (OKF v0.3)](knowledge/index.md) · [Implementation design](docs/implementation.md)

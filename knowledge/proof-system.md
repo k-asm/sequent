@@ -1,18 +1,20 @@
 ---
 type: decision
-title: 証明探索と検査
-description: 入力言語、探索体系、LK・LJ への変換と検査。
+title: Proof search and checking
+description: Input syntax, search calculi, translation to LK and LJ, and verification.
 ---
 
-# 証明探索と検査
+# Proof search and checking
 
-初版は命題変数、⊥、∧、∨、→ を扱い、¬A は A → ⊥ の略記とする。古典論理では左右とも空または複数の式を許し、G3cp で探索して LK に変換する。直観主義論理では右辺を一式に限定し、G4ip で探索して LJ に変換する。G4ip の停止性と規則の根拠は [Dyckhoff の論文](https://research-repository.st-andrews.ac.uk/handle/10023/16793)による。
+English · [日本語](ja/proof-system.md)
 
-探索器は終式から逆向きに規則を適用し、導出が得られたら同じ終式を持つ LK または LJ の証明に変換する。探索中のシークエントは左右の式の順序と重複を含めて記録する。変換では文脈を列として扱い、交換・弱化・縮約を明示する。
+The first release supports propositional variables, ⊥, ∧, ∨, and →. The notation ¬A abbreviates A → ⊥. For classical logic, either side can contain any number of formulas, including zero. Search in G3cp and translate to LK. For intuitionistic logic, require exactly one formula on the right. Search in G4ip and translate to LJ. Dyckhoff discusses the rules and termination of G4ip in [his paper](https://research-repository.st-andrews.ac.uk/handle/10023/16793).
 
-- G3cp から LK へ変換するとき、含意左規則の二つの前提が共有する文脈を結合する。重複する式は交換で隣り合わせ、縮約でまとめる。
-- G4ip から LJ へ変換するとき、含意の前件の形に応じた探索規則を LJ の推論に展開する。例えば `p, p → q ⇒ q` の探索は `p, q ⇒ q` に帰着する。LJ では含意左規則と構造規則を使って元の終式を導く。
+The engine applies rules backwards from the end sequent and translates a successful derivation into an LK or LJ proof of that same sequent. Search records the order and multiplicity of formulas on both sides. Translation treats contexts as sequences and makes exchange, weakening, and contraction explicit.
 
-探索と変換はカットを使わず、カットなしの証明を直接構成する。出力規則表の初版では、LK の右辺は空列を含む任意の列、LJ の右辺は常に一式とする。探索器から独立した検査器が、各推論の前提と結論を規則表に照合し、根が入力した終式と順序・重複まで一致することを確認する。カットなしの証明を既定とする。利用者が選択した場合は構造規則の最適化後にカットを導入し、再検査する。
+- From G3cp to LK, concatenate the contexts shared by the two premises of implication left. Use exchange to bring duplicates together and contraction to merge them.
+- From G4ip to LJ, expand the specialized rules for each shape of the antecedent of an implication into LJ inferences. For example, search reduces `p, p → q ⇒ q` to `p, q ⇒ q`. In LJ, implication left and structural rules recover the original sequent.
 
-検査を通った導出を[証明の保存と出力](records.md)に使う。新しい証明の生成時は、出力前に[構造規則の最適化](structural-optimization.md)を行う。
+Search and translation construct a cut-free proof directly. LK allows an empty or multiple succedent, while LJ requires exactly one formula throughout. A checker independent of the search engine verifies each inference against the rules and checks the root against the input, including order and multiplicity. Proofs are cut-free by default. If requested, the app introduces cuts after structural optimization and checks the result again.
+
+Only checked derivations proceed to [storage and output](records.md). The app [optimizes structural rules](structural-optimization.md) before producing output for a new proof.

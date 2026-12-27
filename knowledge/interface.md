@@ -1,13 +1,15 @@
 ---
 type: decision
-title: 学習用の画面と多言語対応
-description: 日英の静的ページ、終式の例、推論規則の解説。
+title: Learning interface and localization
+description: English and Japanese pages, example sequents, and inference rules.
 ---
 
-# 学習用の画面と多言語対応
+# Learning interface and localization
 
-英語を既定言語とし、英語版を `/`、日本語版を `/ja/` で配信する。各ページに言語別のタイトル・説明文・本文を含める。言語リンクで URL を切り替え、画面内での切り替え時は入力と表示中の証明を保つ。公開用ビルドでは各ページ自身を canonical とし、相互の hreflang と英語版を指す x-default を生成する。
+English · [日本語](ja/interface.md)
 
-「終式の例」から選ぶと、対応する体系と終式がフォームに入り、探索前に編集できる。探索はボタン、⌘+Enter、Ctrl+Enter で開始できる。
+Serve English by default at `/` and Japanese at `/ja/`. Each page includes a localized title, description, and body. Language links update the URL and preserve the input and displayed proof when switching languages in the app. Production builds generate a self-referencing canonical link for each page, reciprocal hreflang links, and an x-default link to English.
 
-「推論規則と証明探索」では、[探索体系から出力体系への変換](proof-system.md)を具体例で説明する。日本語では「シークエント」を用いる。カット以外の出力規則 16 種類には検査済みの証明図を添える。カット除去定理の説明にはカット規則の図式を添え、同じ SVG 描画処理で表示する。
+Selecting an example fills in the calculus and end sequent. Users can edit the input before starting the search with the button, ⌘+Enter, or Ctrl+Enter.
+
+The inference guide illustrates [translation from the search calculi to LK and LJ](proof-system.md) with examples. The Japanese text uses 「シークエント」. Each of the 16 rules other than cut has a checked proof tree. The explanation of cut elimination includes a schematic of cut drawn by the same SVG renderer.

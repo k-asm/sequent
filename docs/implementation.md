@@ -1,26 +1,28 @@
-# 証明図生成の実装設計
+# Proof tree implementation design
 
-[初版の設計決定](../knowledge/index.md)に基づく実装案。最初の試作は、終式を入力して検査済みの証明を JSON に書き出し、読み戻して同じ図を得るところまでを扱う。
+English · [日本語](ja/implementation.md)
 
-## 依存方向と責務
+This design follows the [initial decisions](../knowledge/index.md). The first prototype covers entering an end sequent, exporting a checked proof as JSON, and reopening it to reproduce the same diagram.
 
-Clean Architecture の依存規則に従い、外側の実装が内側の型と契約を参照する。論理コアの差し替え単位は探索と変換を合わせた一つのエンジンとする。探索導出と変換の中間表現はエンジン内に閉じ込める。
+## Dependencies and responsibilities
 
-| 層 | パス | 責務 |
+Following Clean Architecture, outer layers depend on types and contracts defined by inner layers. Search and translation form one replaceable engine. Search derivations and intermediate representations stay inside that engine.
+
+| Layer | Path | Responsibility |
 | --- | --- | --- |
-| ドメイン | `src/domain/` | 式、終式、LK・LJ の規則、証明検査、検査済み証明の生成 |
-| ユースケース | `src/application/` | 証明生成・読込・出力の手順と、エンジン・描画のインターフェース |
-| アダプター | `src/adapters/engine/ts/` | G3cp・G4ip の探索と LK・LJ への変換 |
-| アダプター | `src/adapters/engine/wasm/` | 将来の Rust/WASM 呼び出しと境界データの変換 |
-| アダプター | `src/adapters/` | 入力の解析、JSON の検証と変換、TeX・SVG、IndexedDB |
-| 起動処理 | `src/worker.ts` | エンジンの選択、依存の組み立て、メッセージの送受信 |
-| 画面 | `src/main.ts` | 入力、進捗、中断、プレビュー、ファイル操作 |
+| Domain | `src/domain/` | Formulas, sequents, LK and LJ rules, and proof checking |
+| Use cases | `src/application/` | Proof generation, loading, output, and engine and renderer interfaces |
+| Adapter | `src/adapters/engine/ts/` | G3cp and G4ip search and translation to LK and LJ |
+| Adapter | `src/adapters/engine/wasm/` | Future Rust/WASM calls and data conversion |
+| Adapters | `src/adapters/` | Parsing, JSON validation and conversion, TeX, SVG, and IndexedDB |
+| Worker setup | `src/worker.ts` | Engine selection, dependency wiring, and messaging |
+| UI | `src/main.ts` | Input, progress, cancellation, preview, and file operations |
 
-ドメインはブラウザ API に依存しない。ユースケースはドメインと自分が定義するインターフェースだけに依存する。画面と Worker は共通のメッセージ型を使い、具体的なエンジンの選択は Worker の起動処理に集約する。
+The domain has no browser API dependencies. Use cases depend only on the domain and their own interfaces. The UI and Worker share message types. Worker setup selects the concrete engine.
 
-## ドメイン型
+## Domain types
 
-構文は括弧、命題変数、⊥、¬、∧、∨、→ の順に優先する。→ は右結合、∧ と ∨ は左結合とする。ASCII の `!`、`&`、`|`、`->`、`|-` も受け付ける。¬ は構文解析時に → と ⊥ に展開する。エラーには入力範囲を添える。
+Precedence runs from parentheses, propositional variables, and ⊥ through ¬, ∧, ∨, and → in descending order. Implication associates to the right. Conjunction and disjunction associate to the left. The parser accepts ASCII `!`, `&`, `|`, `->`, and `|-`. It expands ¬ into → and ⊥ and reports the input span for errors.
 
 ```ts
 type Formula =
@@ -66,15 +68,15 @@ declare const checked: unique symbol
 type CheckedProof = Proof & { readonly [checked]: true }
 type RecordV1 = Proof & {
   format: 1
-  rules: 1
+  rules: 1 | 2
   source: string
   goal: Goal["sequent"]
 }
 ```
 
-式の各フィールドも実装では readonly とする。体系ごとに終式と規則を結び付け、前提数はタプルで表す。検査済みの印はドメインの検査器だけが付与する。保存形式には印を含めず、読込時に再検査する。添字の範囲や式の一致など、値に依存する条件は実行時に確認する。
+The implementation also marks formula fields as readonly. Each calculus determines the allowed sequents and rules. Tuples encode premise counts. Only the domain checker marks a proof as checked. The record omits this marker, so loading requires another check. The checker verifies index bounds, formula equality, and other value-dependent conditions at runtime.
 
-## エンジンの差し替え
+## Replacing the engine
 
 ```ts
 type Budget = { maxStates: number; maxNodes: number }
@@ -95,63 +97,63 @@ interface Renderer {
 }
 ```
 
-生成ユースケースは ProofEngine を受け取り、候補を入力終式と照合して検査する。読込も同じ検査を通す。出力ユースケースには形式ごとの Renderer を渡す。エンジンの異常や検査失敗はエラーとして返す。導出不能の判定は探索の完全性に依存するため、両実装で共通の判定例を使う。
+The generation use case receives a `ProofEngine` and checks the candidate against the input sequent. Loading uses the same checker. The output use case receives a renderer for each format. Engine failures and failed checks return errors. Since an unprovability result depends on search completeness, both engines share test cases for these results.
 
-WASM 化では Rust 側に探索と変換を移し、Worker の組み立てで TypeScript 実装を WASM アダプターに差し替える。境界は一回の prove 呼び出しとし、初版の通信案は UTF-8 JSON で入力に `protocol: 1`、goal、budget、出力に同じ版と EngineResult を持たせる。通信版は保存形式の版から独立させる。アダプターは返却値を unknown として検証し、版の不一致や WASM の例外をエラーに変換する。推論ごとの境界呼び出しを避け、転送時間とメモリも測定する。
+For a WASM implementation, move search and translation into Rust and select the WASM adapter in Worker setup. Each `prove` call crosses the boundary once. The proposed UTF-8 JSON protocol sends `protocol: 1`, the goal, and the budget, and returns the same protocol version and an `EngineResult`. Version the protocol independently of the record format. The adapter validates the response as `unknown` and converts version mismatches and WASM exceptions into errors. Avoid calls for individual inferences and measure transfer time and memory usage.
 
-ノード ID は配列の添字とし、前提は必ず自分より小さい ID を参照する。根は末尾に置く。主式の位置は結論中の添字で、交換では隣接する二式の先頭を指す。探索導出は別の規則名を持ち、変換時にだけ使う。
+Node IDs are array indices. Premises must reference smaller IDs, and the root comes last. The principal position indexes the conclusion. For exchange it points to the first of the two adjacent formulas. Search derivations have their own rule names, used only during translation.
 
-## 出力規則表の初版
+## Output rules
 
-文脈は列とする。論理規則の主式は左辺の末尾または右辺の先頭に置き、必要な並べ替えは隣接交換で表す。恒等公理は A ⇒ A、⊥ 左公理は ⊥ ⇒ 空（LK）または ⊥ ⇒ E（LJ）。弱化と縮約は片側の一式の追加と隣接する同一式の統合を表す。LJ は全段で右辺一式を要求する。
+Contexts are sequences. Logical rules place the principal formula last on the left or first on the right. Adjacent exchanges express any necessary reordering. Identity is A ⇒ A. The bottom-left axiom is ⊥ ⇒ with an empty succedent in LK and ⊥ ⇒ E in LJ. Weakening adds one formula on one side. Contraction merges two adjacent identical formulas. LJ requires exactly one succedent formula at every step.
 
-| 規則 | 前提 | 結論 |
+| Rule | Premises | Conclusion |
 | --- | --- | --- |
 | ∧L | Γ,A,B ⇒ Δ | Γ,A∧B ⇒ Δ |
-| ∧R | Γ ⇒ A,Δ と Γ ⇒ B,Δ | Γ ⇒ A∧B,Δ |
-| ∨L | Γ,A ⇒ Δ と Γ,B ⇒ Δ | Γ,A∨B ⇒ Δ |
-| ∨R（LK） | Γ ⇒ A,B,Δ | Γ ⇒ A∨B,Δ |
-| ∨Rᵢ（LJ） | Γ ⇒ Aᵢ | Γ ⇒ A₀∨A₁ |
+| ∧R | Γ ⇒ A,Δ and Γ ⇒ B,Δ | Γ ⇒ A∧B,Δ |
+| ∨L | Γ,A ⇒ Δ and Γ,B ⇒ Δ | Γ,A∨B ⇒ Δ |
+| ∨R (LK) | Γ ⇒ A,B,Δ | Γ ⇒ A∨B,Δ |
+| ∨Rᵢ (LJ) | Γ ⇒ Aᵢ | Γ ⇒ A₀∨A₁ |
 | →R | Γ,A ⇒ B,Δ | Γ ⇒ A→B,Δ |
-| →L | Γ ⇒ A,Δ と Σ,B ⇒ Π | Γ,Σ,A→B ⇒ Δ,Π |
+| →L | Γ ⇒ A,Δ and Σ,B ⇒ Π | Γ,Σ,A→B ⇒ Δ,Π |
 
-LJ では ∧L・∨L の Δ は論理式一つ、∧R・→R の Δ は空列とする。→L では Δ は空列、Π は論理式一つとする。二前提の →L で共通文脈を使う場合は、結論で交換と縮約を明示する。探索の公理に付随する文脈は弱化で補う。
+In LJ, Δ contains one formula for ∧L and ∨L and is empty for ∧R and →R. For →L, Δ is empty and Π contains one formula. When the premises of →L share a context, use explicit exchange and contraction in the conclusion. Use weakening to restore the contexts attached to search axioms.
 
-## 探索と変換
+## Search and translation
 
-探索は深さ優先で行い、前提をすべて証明できた規則を採用する。G3cp は公理を先に確認してから複合式を分解する。G4ip は可逆な規則を優先し、右選言の両候補と適用可能な左含意を順に試す。各候補が失敗したときだけ次へ進み、全候補の失敗を確認して導出不能とする。
+Search proceeds depth first and accepts a rule once all its premises have proofs. G3cp checks axioms before decomposing compound formulas. G4ip prioritizes invertible rules, then tries both right disjunction choices and the applicable left implication rules in order. Move to the next candidate only after a failure. Report unprovability once all candidates fail.
 
-初版では体系ごとに探索を分け、左右の式の順序と重複を含む終式をメモ化のキーにする。順序の異なる終式は個別に探索する。打ち切り時には探索全体を終了し、キャッシュを破棄する。
+Each calculus has its own search. Memoization keys preserve formula order and multiplicity on both sides. Search separately for sequents with different orders. Reaching a limit ends the entire search and discards the cache.
 
-G4ip の左含意は[訂正版の規則](https://research-repository.st-andrews.ac.uk/bitstream/10023/16793/1/Dyckhoff_2018_contraction_free_JSL_1680.pdf#page=1)に従う。前件が ⊥ の場合は、残りの文脈で得た証明に弱化を加える。原子の場合は恒等公理と →L を使い、重複する仮定を縮約する。
+G4ip uses the [corrected left implication rules](https://research-repository.st-andrews.ac.uk/bitstream/10023/16793/1/Dyckhoff_2018_contraction_free_JSL_1680.pdf#page=1). For antecedent ⊥, weaken the proof obtained from the remaining context. For an atom, use identity and →L, then contract duplicate assumptions.
 
-複合前件では、探索中の仮定を LJ の証明を生成する関数に対応付ける。仮定が使われた時点で前件の証明を生成し、元の含意に対する →L に組み込む。恒等公理で変換済みの仮定そのものが必要な場合は、→R で証明を組み立てる。
+For compound antecedents, associate search assumptions with functions that generate LJ proofs. When an assumption is used, generate a proof of the antecedent and supply it to →L for the original implication. If identity requires the translated assumption itself, construct its proof with →R.
 
-- ∧ 前件では A→(B→C) に対する二つの引数を ∧R で合わせて、(A∧B)→C の →L に渡す。
-- ∨ 前件では A→C または B→C に渡された引数に対応する ∨Rᵢ を加えて、(A∨B)→C の →L に渡す。
-- → 前件では H = (A→B)→C とする。第一前提 Γ,B→C ⇒ A→B で B→C が使われるとき、B の証明に A の弱化と →R を加えて A→B を導き、H の →L に渡す。第一前提から得た Γ,H ⇒ A→B と第二前提 Γ,C ⇒ E を →L で合わせ、Γ と H の重複を縮約する。
+- For a conjunction, combine the two arguments to A→(B→C) using ∧R and pass the result to →L for (A∧B)→C.
+- For a disjunction, apply the corresponding ∨Rᵢ to the argument supplied to A→C or B→C and pass the result to →L for (A∨B)→C.
+- For an implication, let H = (A→B)→C. When the first premise Γ,B→C ⇒ A→B uses B→C, weaken the proof of B with A and apply →R to derive A→B. Pass this to →L for H. Combine Γ,H ⇒ A→B from the first premise with Γ,C ⇒ E from the second using →L, then contract duplicate occurrences of Γ and H.
 
-この実装では、仮定の置換時に必要な推論を直接生成し、交換・弱化・縮約で文脈を整える。変換中の各ノードを生成時に上限へ算入する。
+Substitution generates the required inferences directly and adjusts contexts with exchange, weakening, and contraction. Count each node toward the translation limit as it is created.
 
-探索と変換はいずれもカットを使わない。カットを含む導出にカット除去を施す段階は設けていない。カット導入は任意の後処理とする。規則表 1 はカットなし、規則表 2 は限定したカットを許す。
+Search and translation are cut-free, so no cut elimination pass is needed. Cut introduction is an optional postprocessing step. Rule set 1 is cut-free and rule set 2 permits a restricted form of cut.
 
-## 構造規則の最適化
+## Structural rule optimization
 
-生成ユースケースは変換後の証明を検査し、`src/domain/optimize.ts` で弱化・交換・縮約を整理する。各論理規則の前提で使う式を基に文脈を再構成し、最後に入力の順序と重複を復元する。共有した部分証明は展開時の出現回数を含めて数える。検査を通った候補が短い場合だけ採用する。処理量の上限は生成ノード数と文脈の比較・複製の両方に設ける。上限到達時は元の検査済み証明を返す。[測定結果](../knowledge/structural-optimization.md)
+The generation use case checks the translated proof and simplifies weakening, exchange, and contraction in `src/domain/optimize.ts`. It reconstructs contexts from the formulas used by each logical rule and restores the input order and multiplicity at the end. Count every occurrence of a shared subproof in the unfolded tree. Accept only shorter candidates that pass the checker. The work budget covers generated nodes and context comparisons and copies. On reaching the limit, return the original checked proof. [Measurements](../knowledge/structural-optimization.md)
 
-## 検査とブラウザ実行
+## Checking and browser execution
 
-JSON は未知の版、無効な式、範囲外の添字、前方参照、根から到達できないノードを拒否する。検査器は各規則の前提数、主式、文脈の一致を照合し、根と goal と source の再解析結果が一致することを確認する。検査済みの値だけを描画と保存に渡す。
+The JSON loader rejects unknown versions, invalid formulas, out-of-range indices, forward references, and nodes unreachable from the root. The checker verifies premise counts, principal formulas, and contexts for each rule. It checks that the root, the stored goal, and the reparsed source agree. Only checked values proceed to rendering and storage.
 
-画面はジョブごとに Web Worker を起動し、終式と体系または JSON を送る。中断時は terminate で停止し、古いジョブの応答を破棄する。画面は探索または読込の開始と、検査済み記録を受け取った後の描画開始を表示する。上限到達時には段階を返す。検査済みの記録を描画前に画面へ返すことで、描画の中断後も JSON を保存できる。
+The UI starts a Web Worker for each job and sends the end sequent and calculus or a JSON record. Cancellation terminates the Worker and discards stale responses. The UI reports the start of search or loading, then the start of rendering after receiving a checked record. Limit results identify the stage. Returning the checked record before rendering lets users save JSON even if rendering is interrupted.
 
-描画前に各ノードの展開数を前提の展開数の合計に 1 を加えて求め、上限を超えたら展開を止める。SVG は下から順に幅を測り、前提を横に並べ、結論と推論線を配置する。TeX は前提を先に出力して bussproofs の推論コマンドを続ける。画面からコピーする範囲は `prooftree` 環境の開始から終了までとする。
+Before rendering, compute each node's expanded size as one plus the sum of its premises' sizes. Stop if the size exceeds the limit. SVG rendering measures widths from the leaves up, places premises side by side, and positions conclusions and inference lines. TeX emits premises followed by bussproofs inference commands. The copy button includes the entire `prooftree` environment from its opening to its closing command.
 
-## 試作の受け入れ条件
+## Prototype acceptance criteria
 
-1. 手書きの証明で検査器を確認する。主式、前提順、重複、根のいずれかを改変した記録は拒否する。
-2. G4ip の四つの左含意規則を変換する。特に `q, (p → q) → r ⇒ r` と `(p → q) → r, q ⇒ r` の両方で、入力順を保つ LJ 証明を得る。
-3. 排中律は LK で証明でき、LJ では導出不能になる。探索上限を小さくした場合は上限到達を返す。
-4. JSON の再読込で同じ推論図を再現する。描画上限を超える共有証明も JSON で往復できる。
-5. 同じ契約テストを各エンジンに適用し、証明の検査結果、導出不能、上限到達を照合する。生成順や証明の形が異なっても正しい導出を許す。WASM 導入時には両実装の保存ファイルを相互に読み込む。
-6. 端末別に探索状態数、変換後のノード数、展開数、各段階の実行時間を測り、初版の上限を決める。
+1. Test the checker with handwritten proofs. Reject records with altered principal formulas, premise order, multiplicity, or root.
+2. Translate all four G4ip left implication rules. In particular, preserve input order in LJ proofs of both `q, (p → q) → r ⇒ r` and `(p → q) → r, q ⇒ r`.
+3. Prove excluded middle in LK and report it as unprovable in LJ. A sufficiently small search budget must return a limit result.
+4. Reopening JSON reproduces the same proof tree. Shared proofs exceeding the rendering limit must also round-trip through JSON.
+5. Run the same contract tests against each engine. Compare proof validity, unprovability, and limit results. Accept valid derivations with different shapes or generation orders. When adding WASM, verify that both implementations can read each other's records.
+6. Measure search states, translated nodes, expanded nodes, and time per stage on each device type to set the initial limits.
