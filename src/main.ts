@@ -10,7 +10,10 @@ const preview = document.querySelector<HTMLElement>("#preview")!;
 const file = document.querySelector<HTMLInputElement>("#file")!;
 const stop = document.querySelector<HTMLButtonElement>("#stop")!;
 const start = document.querySelector<HTMLButtonElement>("#start")!;
-type Format = "json" | "svg" | "tex";
+const copyTex = document.querySelector<HTMLButtonElement>("#copy-tex")!;
+const fallback = document.querySelector<HTMLTextAreaElement>("#tex-fallback")!;
+let tex = "";
+type Format = "json" | "svg";
 const downloads = new Map<string, { name: string; text: string }>();
 let record: Extract<Response, { kind: "record" }> | undefined;
 let worker: Worker | undefined;
@@ -128,6 +131,10 @@ function reset() {
   revision++;
   finish();
   downloads.clear();
+  tex = "";
+  copyTex.hidden = true;
+  fallback.hidden = true;
+  fallback.value = "";
   record = undefined;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     ".exports button",
@@ -184,7 +191,8 @@ function run(job: Job) {
       }
       return;
     }
-    save("tex", data.tex);
+    tex = data.tex;
+    copyTex.hidden = false;
     save("svg", data.svg);
     const image = new Image();
     image.alt = messages.diagram[locale];
@@ -197,6 +205,23 @@ function run(job: Job) {
   };
   active.postMessage(job);
 }
+
+copyTex.onclick = async () => {
+  const current = revision;
+  try {
+    await navigator.clipboard.writeText(tex);
+    if (revision !== current) return;
+    fallback.hidden = true;
+    show("texCopied");
+  } catch {
+    if (revision !== current) return;
+    fallback.value = tex;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+    show("copyManually");
+  }
+};
 
 const database = indexedDB.open("sequent", 1);
 let pendingRecord: string | undefined;

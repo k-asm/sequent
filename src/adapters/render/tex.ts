@@ -6,12 +6,7 @@ export function renderTex(
   maxExpandedNodes: number,
 ): Output {
   if (!fits(proof, maxExpandedNodes)) return { kind: "limit" };
-  const lines = [
-    "\\documentclass{article}",
-    "\\usepackage{bussproofs}",
-    "\\begin{document}",
-    "\\begin{prooftree}",
-  ];
+  const lines = ["\\begin{prooftree}"];
   function visit(id: number) {
     const step = proof.steps[id]!;
     for (const premise of step.premises) visit(premise);
@@ -25,6 +20,6 @@ export function renderTex(
     lines.push(command + "{$" + formula + "$}");
   }
   visit(proof.root);
-  lines.push("\\end{prooftree}", "\\end{document}", "");
+  lines.push("\\end{prooftree}");
   return { kind: "output", text: lines.join("\n") };
 }

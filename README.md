@@ -27,7 +27,7 @@ SITE_URL=https://example.org pnpm build
 
 - LK では `⇒ p ∨ ¬p`、LJ では `q, (p → q) → r ⇒ r` を試せます。ASCII でも `q, (p -> q) -> r |- r` と入力できます。
 - JSON で証明を保存し、再度開いて検査できます。前回の証明は同じブラウザの IndexedDB から復元します。
-- TeX は bussproofs を使う文書、SVG はプレビューと同じ図です。
+- JSON と SVG はダウンロードできます。証明図の右上から TeX の `prooftree` 環境をコピーできます。貼り付け先のプリアンブルに `\usepackage{bussproofs}` を追加してください。
 - 現在の上限は探索状態 10,000 件、変換時の証明ノード 10,000 件、描画時の展開ノード 2,000 件です。描画上限を超えても JSON を保存できます。
 
 [設計決定（OKF v0.3）](knowledge/index.md) · [実装設計](docs/implementation.md)

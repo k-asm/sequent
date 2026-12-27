@@ -34,6 +34,8 @@ const measure = (text: string) => text.length * 10;
 test("both formats expand shared premises and preserve the inference label", () => {
   const tex = renderTex(proof, 3);
   assert.equal(tex.kind, "output");
+  assert.ok(tex.text.startsWith("\\begin{prooftree}\n"));
+  assert.ok(tex.text.endsWith("\n\\end{prooftree}"));
   assert.equal(tex.text.match(/\\AxiomC/g)?.length, 2);
   assert.match(tex.text, /\\BinaryInfC/);
   assert.ok(tex.text.includes("p\\_1"));

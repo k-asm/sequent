@@ -68,11 +68,16 @@
           <output id="status" role="status"></output>
           <div class="exports">
             <button id="json" disabled>JSON</button>
-            <button id="tex" disabled>TeX</button>
             <button id="svg" disabled>SVG</button>
           </div>
         </div>
-        <div id="preview" tabindex="0"></div>
+        <div class="diagram">
+          <div id="preview" tabindex="0"></div>
+          <button id="copy-tex" type="button" hidden data-message="copyTex">
+            {{copyTex}}
+          </button>
+        </div>
+        <textarea id="tex-fallback" hidden readonly aria-label="TeX"></textarea>
       </section>
       <details id="guide">
         <summary data-message="guide">{{guide}}</summary>

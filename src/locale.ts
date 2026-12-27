@@ -5,8 +5,14 @@ export const messages = {
     en: "LK and LJ Proof Tree Generator",
   },
   description: {
-    en: "Search for classical LK and intuitionistic LJ proofs in your browser. Inspect proof trees and export them as SVG, LaTeX or JSON.",
-    ja: "ブラウザで古典論理の体系 LK と直観主義論理の体系 LJ の証明を探索し、証明図を SVG・LaTeX・JSON で保存できます。",
+    en: "Search for classical LK and intuitionistic LJ proofs in your browser. Download SVG or JSON and copy the proof tree as LaTeX.",
+    ja: "ブラウザで古典論理の体系 LK と直観主義論理の体系 LJ の証明を探索できます。SVG・JSON のダウンロードと、証明図の LaTeX コードのコピーに対応しています。",
+  },
+  copyTex: { en: "Copy TeX", ja: "TeX をコピー" },
+  texCopied: { en: "TeX copied.", ja: "TeX をコピーしました。" },
+  copyManually: {
+    en: "Clipboard access unavailable. Copy the selected TeX below.",
+    ja: "クリップボードを使えません。下の選択範囲をコピーしてください。",
   },
   examples: { en: "Example sequents", ja: "終式の例" },
   license: {

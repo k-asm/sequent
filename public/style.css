@@ -102,6 +102,20 @@ button:disabled {
   border-top: 1px solid #c8d2ce;
   padding: 0.8rem 0;
 }
+.diagram {
+  position: relative;
+}
+#copy-tex {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.875rem;
+  color: #08665c;
+}
+#tex-fallback[hidden] {
+  display: none;
+}
 #preview {
   background: white;
   overflow: auto;
@@ -111,7 +125,7 @@ button:disabled {
 }
 #preview img {
   display: block;
-  margin: 2rem auto;
+  margin: 3.5rem auto 2rem;
   max-width: none;
 }
 @media (max-width: 600px) {
