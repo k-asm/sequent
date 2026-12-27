@@ -41,3 +41,9 @@ SITE_URL=https://example.org pnpm build
 - The current limits are 10,000 search states, 10,000 proof nodes during translation, and 2,000 nodes in the expanded tree for rendering. You can still save JSON if the tree exceeds the rendering limit.
 
 [Design decisions (OKF v0.3)](knowledge/index.md) · [Implementation design](docs/implementation.md)
+
+## License
+
+The code and documentation are available under the [MIT License](LICENSE).
+
+For generated proofs, the operator applies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) to its own rights. This dedication excludes user input and third-party rights.
