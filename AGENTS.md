@@ -15,6 +15,7 @@
 - Run `pnpm build` when changes affect the deployed application.
 - Commit changes in logical units.
 - Start each change on a branch from `origin/main`. Open a pull request against `main` and wait for CI to pass before merging.
+- Use the [pull request template](.github/pull_request_template.md) and report actual verification results.
 
 ## Documentation
 
