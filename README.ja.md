@@ -41,3 +41,9 @@ SITE_URL=https://example.org pnpm build
 - 現在の上限は探索状態 10,000 件、変換時の証明ノード 10,000 件、描画時の展開ノード 2,000 件です。描画上限を超えても JSON を保存できます。
 
 [設計決定（OKF v0.3）](knowledge/ja/index.md) · [実装設計](docs/ja/implementation.md)
+
+## ライセンス
+
+コードとドキュメントには [MIT ライセンス](LICENSE) を適用します。
+
+生成した証明図については、運営者が持つ権利に [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) を適用します。利用者の入力と第三者の権利は対象外です。
