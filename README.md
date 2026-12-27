@@ -17,7 +17,7 @@ pnpm build
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000/) in your browser. Serve the contents of `dist/`. See `wrangler.jsonc` for the Cloudflare Workers Static Assets configuration.
+Open [localhost:8000](http://127.0.0.1:8000/) in your browser. Serve the contents of `dist/`.
 
 When Node.js publishes a security fix, rerun `mise install node@24` and check `node --version`. Mise can reuse an older installed 24.x release. CI fetches the latest 24.x release on every run and logs both tool versions.
 
@@ -27,10 +27,10 @@ Start from `origin/main` on a feature branch and open a pull request against `ma
 
 ## Production build
 
-The English page is available at `/` and the Japanese page at `/ja/`. The build minifies HTML, CSS, and JavaScript in `dist/`. Set `SITE_URL` to your public HTTPS origin to generate canonical and reciprocal hreflang links with English as the default.
+After a push to `main`, GitHub Actions checks and builds the site, then publishes `dist/` to GitHub Pages on success. The site has [English](https://k-asm.github.io/sequent/) and [Japanese](https://k-asm.github.io/sequent/ja/) pages. Set the public base URL with a trailing slash to generate asset paths, canonical URLs, and hreflang links.
 
 ```sh
-SITE_URL=https://example.org pnpm build
+SITE_URL=https://k-asm.github.io/sequent/ pnpm build
 ```
 
 ## Input and output

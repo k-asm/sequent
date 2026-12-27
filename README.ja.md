@@ -17,7 +17,7 @@ pnpm build
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
+ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。
 
 Node.js のセキュリティ修正が公開されたら、`mise install node@24` を再実行し、`node --version` で確認してください。mise はインストール済みの古い 24 系を使うことがあります。CI は毎回 24 系の最新版を取得し、両ツールのバージョンをログに記録します。
 
@@ -27,10 +27,10 @@ Node.js のセキュリティ修正が公開されたら、`mise install node@24
 
 ## 公開用ビルド
 
-英語版は `/`、日本語版は `/ja/` です。各ページの HTML、CSS、JavaScript は圧縮して `dist/` に出力します。公開ビルドでは実際の HTTPS オリジンを指定してください。英語版を既定とする canonical と相互の hreflang を生成します。
+`main` へのプッシュ後、GitHub Actions が検査とビルドを行い、成功した場合に `dist/` を GitHub Pages に公開します。公開先は [英語版](https://k-asm.github.io/sequent/) と [日本語版](https://k-asm.github.io/sequent/ja/) です。公開用のベース URL を末尾のスラッシュまで指定すると、配信パス、canonical、hreflang が設定されます。
 
 ```sh
-SITE_URL=https://example.org pnpm build
+SITE_URL=https://k-asm.github.io/sequent/ pnpm build
 ```
 
 ## 入力と保存

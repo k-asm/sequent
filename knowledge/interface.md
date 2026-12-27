@@ -8,7 +8,7 @@ description: English and Japanese pages, example sequents, and inference rules.
 
 English · [日本語](ja/interface.md)
 
-Serve English by default at `/` and Japanese at `/ja/`. Each page includes a localized title, description, and body. Language links update the URL and preserve the input and displayed proof when switching languages in the app. Production builds generate a self-referencing canonical link for each page, reciprocal hreflang links, and an x-default link to English.
+Serve English by default at `/sequent/` and Japanese at `/sequent/ja/` on GitHub Pages. Each page includes a localized title, description, and body. Language links update the URL and preserve the input and displayed proof when switching languages in the app. Production builds generate a self-referencing canonical link for each page, reciprocal hreflang links, and an x-default link to English.
 
 Selecting an example fills in the calculus and end sequent. Users can edit the input before starting the search with the button, ⌘+Enter, or Ctrl+Enter.
 
