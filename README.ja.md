@@ -17,6 +17,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ブラウザで [localhost:8000](http://127.0.0.1:8000/) を開きます。配信対象は `dist/` です。Cloudflare Workers Static Assets の設定は `wrangler.jsonc` にあります。
 
+## プルリクエスト
+
+`origin/main` から作業ブランチを作り、`main` 宛てにプルリクエストを開きます。**CI / Check and build** の成功を確認してからマージしてください。CI はプルリクエストと `main` へのプッシュで `pnpm check` と公開用ビルドを実行します。Dependabot はリポジトリの設定に従い、セキュリティ更新のみプルリクエストを作成します。
+
 ## 公開用ビルド
 
 英語版は `/`、日本語版は `/ja/` です。各ページの HTML、CSS、JavaScript は圧縮して `dist/` に出力します。公開ビルドでは実際の HTTPS オリジンを指定してください。英語版を既定とする canonical と相互の hreflang を生成します。

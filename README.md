@@ -17,6 +17,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open [localhost:8000](http://127.0.0.1:8000/) in your browser. Serve the contents of `dist/`. See `wrangler.jsonc` for the Cloudflare Workers Static Assets configuration.
 
+## Pull requests
+
+Start from `origin/main` on a feature branch and open a pull request against `main`. Wait for **CI / Check and build** to pass before merging. CI runs `pnpm check` and a production build on pull requests and pushes to `main`. Dependabot opens pull requests only for security updates through the repository settings.
+
 ## Production build
 
 The English page is available at `/` and the Japanese page at `/ja/`. The build minifies HTML, CSS, and JavaScript in `dist/`. Set `SITE_URL` to your public HTTPS origin to generate canonical and reciprocal hreflang links with English as the default.
