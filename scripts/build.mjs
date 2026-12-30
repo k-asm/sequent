@@ -42,6 +42,7 @@ const pages = await Promise.all(
     const url = (key) => new URL(paths[key], site).href;
     const seo = site
       ? [
+          '<meta name="google-site-verification" content="tl-HHr52gh7fDCVTJ2N39_uX-W8M4EzjC4CxthXMKtQ" />',
           `<link rel="canonical" href="${url(locale)}">`,
           ...Object.keys(paths).map(
             (key) =>
