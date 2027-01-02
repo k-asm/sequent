@@ -1,6 +1,6 @@
 import { ruleExample } from "../src/rule-examples.ts";
 import { renderDiagram, renderSvg } from "../src/adapters/render/svg.ts";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 import { minify } from "html-minifier-terser";
 import { ruleGroups, rules } from "../src/rules.ts";
@@ -105,6 +105,7 @@ await build({
   minify: true,
   legalComments: "none",
 });
+await copyFile("public/favicon.ico", "dist/favicon.ico");
 for (const { path, html } of pages) {
   await mkdir("dist/" + path, { recursive: true });
   await writeFile("dist/" + path + "index.html", html);
